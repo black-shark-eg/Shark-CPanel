@@ -32,8 +32,12 @@ button:disabled{opacity:.55}
 .row .t{flex:1;min-width:0}
 .row .t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .t span{font-size:12px;color:var(--muted)}
-.link-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
-.link-row input:first-child{flex:0 0 34%}
+.link-row{display:block;border:1px solid var(--line);border-radius:13px;padding:8px;margin-bottom:8px;background:#fbfdff}
+.lr-top{display:flex;gap:8px;align-items:center}
+.lr-top input:first-child{flex:0 0 34%}
+.lr-bot{display:flex;align-items:center;gap:8px;margin-top:8px}
+.lr-lab{font-size:12px;color:var(--muted)}
+.lr-color{width:auto;padding:7px 10px;border-radius:9px}
 .preview{width:76px;height:76px;border-radius:16px;object-fit:cover;background:#f1f5fb;border:1px solid var(--line)}
 .hint{font-size:12px;color:var(--muted);margin-top:6px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
@@ -223,13 +227,23 @@ button:disabled{opacity:.55}
       var o=document.createElement('option');o.value=c.id;o.textContent=c.name;sel.appendChild(o);
     });
   }
-  function linkRow(host,name,url){
+  function linkRow(host,name,url,color){
     var wrap=document.createElement('div');wrap.className='link-row';
+    var top=document.createElement('div');top.className='lr-top';
     var a=document.createElement('input');a.placeholder='المصدر (جوجل بلاي)';a.value=name||'';
     var b=document.createElement('input');b.placeholder='https://…';b.value=url||'';b.inputMode='url';
     var x=document.createElement('button');x.type='button';x.className='danger';x.textContent='حذف';
     x.onclick=function(){host.removeChild(wrap)};
-    wrap.appendChild(a);wrap.appendChild(b);wrap.appendChild(x);
+    top.appendChild(a);top.appendChild(b);top.appendChild(x);
+    var bot=document.createElement('div');bot.className='lr-bot';
+    var lab=document.createElement('span');lab.className='lr-lab';lab.textContent='لون الزرار';
+    var sel=document.createElement('select');sel.className='lr-color';
+    [['blue','أزرق'],['green','أخضر'],['red','أحمر']].forEach(function(p){
+      var o=document.createElement('option');o.value=p[0];o.textContent=p[1];sel.appendChild(o);
+    });
+    sel.value=(color==='green'||color==='red')?color:'blue';
+    bot.appendChild(lab);bot.appendChild(sel);
+    wrap.appendChild(top);wrap.appendChild(bot);
     host.appendChild(wrap);
   }
   function readLinks(host){
@@ -238,7 +252,9 @@ button:disabled{opacity:.55}
       var ins=r.querySelectorAll('input');
       var n=(ins[0].value||'').trim(), u=(ins[1].value||'').trim();
       if(!u) return;
-      out.push({name:n||'رابط تحميل',url:u,primary:out.length===0,order:out.length+1});
+      var sel=r.querySelector('select.lr-color');
+      var col=(sel && (sel.value==='green' || sel.value==='red')) ? sel.value : 'blue';
+      out.push({name:n||'رابط تحميل',url:u,primary:out.length===0,order:out.length+1,color:col});
     });
     return out;
   }
@@ -275,7 +291,7 @@ button:disabled{opacity:.55}
     $('eDesc').value=a.description||'';
     $('ePub').value=a.published===false?'0':'1';
     var host=$('eLinks');host.innerHTML='';
-    (a.sources||[]).forEach(function(s){linkRow(host,s.name,s.url)});
+    (a.sources||[]).forEach(function(s){linkRow(host,s.name,s.url,s.color)});
     if(!(a.sources||[]).length) linkRow(host,'','');
     show('edit');
   }
