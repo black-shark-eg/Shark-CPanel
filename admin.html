@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="referrer" content="no-referrer">
+<title>Shark CPanel</title>
+<style>
+:root{--blue:#026EF4;--ink:#0f1b2d;--muted:#64748b;--line:#e2e8f2;--bg:#f4f7fb;--ok:#12b76a;--bad:#e5484d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:16px;line-height:1.5}
+header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:8px}
+header b{font-size:17px;flex:1}
+header .mini{padding:7px 11px;font-size:13px;border-radius:10px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--bad);display:inline-block;margin-inline-end:6px;vertical-align:middle}
+.dot.on{background:var(--ok)}
+main{padding:14px 14px 90px;max-width:760px;margin:0 auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;font:inherit;background:#fff;color:inherit}
+textarea{min-height:110px;resize:vertical}
+button{font:inherit;border:0;border-radius:12px;padding:11px 16px;background:var(--blue);color:#fff;font-weight:600;cursor:pointer}
+button.ghost{background:#eef4ff;color:var(--blue)}
+button.danger{background:#fdecec;color:#c02626}
+button:disabled{opacity:.55}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1;background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:600}
+.tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.row{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:8px;cursor:pointer}
+.row img{width:44px;height:44px;border-radius:11px;object-fit:cover;background:#f1f5fb}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t span{font-size:12px;color:var(--muted)}
+.link-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.link-row input:first-child{flex:0 0 34%}
+.preview{width:76px;height:76px;border-radius:16px;object-fit:cover;background:#f1f5fb;border:1px solid var(--line)}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#toast{position:fixed;inset-inline:14px;bottom:16px;background:#0f1b2d;color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:50}
+#toast.on{opacity:1}
+.empty{text-align:center;color:var(--muted);padding:24px 8px;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <b>Shark CPanel</b>
+  <span style="font-size:13px;color:var(--muted)"><span class="dot" id="dot"></span><span id="whoTxt">مقفول</span></span>
+  <button class="ghost mini" id="gear" hidden>إعدادات</button>
+  <button class="ghost mini" id="lock" hidden>قفل</button>
+</header>
+<main>
+  <section id="loginCard" class="card">
+    <b>دخول لوحة النشر</b>
+    <label>اسم المستخدم</label>
+    <input id="lUser" autocomplete="username" autocapitalize="off" spellcheck="false">
+    <label>كلمة المرور</label>
+    <input id="lPass" type="password" autocomplete="current-password">
+    <div class="actions"><button id="lBtn">دخول</button></div>
+    <div class="hint" id="lMsg"></div>
+  </section>
+
+  <div id="appWrap" hidden>
+    <section id="authCard" class="card">
+      <b>اربط حسابك مرة واحدة</b>
+      <p class="hint">الصق توكن GitHub من نوع Fine-grained صلاحية Contents: Read and write على ريبو Shark-CPanel. التوكن بيتخزن على تليفونك بس ومش بيتبعت لأي حاجة غير GitHub.</p>
+      <label>التوكن</label>
+      <input id="token" type="password" placeholder="github_pat_..." autocomplete="off">
+      <div class="actions">
+        <button id="saveToken">حفظ واتصال</button>
+        <button id="clearToken" class="ghost">مسح التوكن</button>
+      </div>
+    </section>
+
+    <nav class="tabs" id="tabs" hidden>
+      <button data-tab="apps" class="on">التطبيقات</button>
+      <button data-tab="upload">رفع تطبيق</button>
+    </nav>
+
+    <section id="tabApps" hidden>
+      <input id="search" type="search" placeholder="ابحث بالاسم…">
+      <div class="hint" id="count"></div>
+      <div id="list" style="margin-top:10px"></div>
+    </section>
+
+    <section id="tabEdit" hidden>
+      <div class="card">
+        <b id="editTitle">تعديل تطبيق</b>
+        <label>صورة التطبيق</label>
+        <div style="display:flex;gap:12px;align-items:center">
+          <img id="eIcon" class="preview" alt="">
+          <div style="flex:1">
+            <input id="eFile" type="file" accept="image/*">
+            <div class="hint">لو مختارتش صورة جديدة، القديمة بتفضل زي ما هي.</div>
+          </div>
+        </div>
+        <label>اسم التطبيق</label><input id="eName">
+        <label>القسم</label><select id="eCat"></select>
+        <label>قسم جديد (اختياري)</label><input id="eNewCat" placeholder="اكتب اسم قسم جديد لو مش موجود">
+        <label>المطوّر</label><input id="eDev">
+        <label>الوصف</label><textarea id="eDesc"></textarea>
+        <label>روابط التحميل</label>
+        <div id="eLinks"></div>
+        <button class="ghost" id="eAddLink">+ إضافة رابط</button>
+        <label>الحالة</label>
+        <select id="ePub"><option value="1">منشور</option><option value="0">مخفي</option></select>
+        <div class="actions">
+          <button id="eSave">حفظ التعديلات</button>
+          <button class="ghost" id="eCancel">رجوع</button>
+          <button class="danger" id="eDelete">حذف التطبيق</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tabUpload" hidden>
+      <div class="card">
+        <b>تطبيق جديد</b>
+        <label>صورة التطبيق</label>
+        <div style="display:flex;gap:12px;align-items:center">
+          <img id="uIcon" class="preview" alt="">
+          <input id="uFile" type="file" accept="image/*">
+        </div>
+        <label>اسم التطبيق</label><input id="uName">
+        <label>القسم</label><select id="uCat"></select>
+        <label>قسم جديد (اختياري)</label><input id="uNewCat">
+        <label>المطوّر</label><input id="uDev">
+        <label>الوصف</label><textarea id="uDesc"></textarea>
+        <label>روابط التحميل</label>
+        <div id="uLinks"></div>
+        <button class="ghost" id="uAddLink">+ إضافة رابط</button>
+        <div class="actions"><button id="uSave">نشر التطبيق</button></div>
+        <div class="hint" id="uState"></div>
+      </div>
+    </section>
+
+    <section id="tabSettings" hidden>
+      <div class="card">
+        <b>إعدادات الدخول</b>
+        <p class="hint">البيانات بتتحفظ في auth.json كـSHA-256 لكلمة المرور، من غير النص الصريح. لازم تكون متصل بالتوكن عشان تحفظ.</p>
+        <label>اسم المستخدم</label><input id="sUser" autocapitalize="off" spellcheck="false">
+        <label>كلمة مرور جديدة</label><input id="sPass" type="password" autocomplete="new-password">
+        <label>تأكيد كلمة المرور</label><input id="sPass2" type="password" autocomplete="new-password">
+        <div class="actions">
+          <button id="sSave">حفظ الإعدادات</button>
+          <button class="ghost" id="sBack">رجوع</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<div id="toast"></div>
+<script>
+(function(){
+  var REPO='black-shark-eg/Shark-CPanel', BRANCH='main';
+  var API='https://api.github.com/repos/'+REPO+'/contents/';
+  var RAW='https://raw.githubusercontent.com/'+REPO+'/'+BRANCH+'/';
+  var data=null, sha=null, editing=null, cfg=null;
+  function $(id){return document.getElementById(id)}
+  function toast(m){var t=$('toast');t.textContent=m;t.className='on';setTimeout(function(){t.className=''},2800)}
+  function token(){return localStorage.getItem('bs-token')||''}
+  function sha256(s){
+    var bytes=new TextEncoder().encode(String(s));
+    return crypto.subtle.digest('SHA-256',bytes).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf),function(b){return ('0'+b.toString(16)).slice(-2)}).join('');
+    });
+  }
+  function api(path,opts){
+    opts=opts||{};
+    var h={'Accept':'application/vnd.github+json','Authorization':'Bearer '+token()};
+    if(opts.body) h['Content-Type']='application/json';
+    opts.headers=h;
+    return fetch(API+path,opts).then(function(r){
+      return r.json().catch(function(){return {}}).then(function(j){
+        if(!r.ok){var e=new Error((j&&j.message)||('HTTP '+r.status));e.status=r.status;throw e}
+        return j;
+      });
+    });
+  }
+  function decode(b64){var bin=atob(String(b64).replace(/\s/g,''));return decodeURIComponent(escape(bin))}
+  function encode(str){return btoa(unescape(encodeURIComponent(str)))}
+  function loadAuth(){
+    return fetch('auth.json?t='+Date.now(),{cache:'no-store'}).then(function(r){
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      return r.json();
+    }).then(function(j){cfg=j;return cfg});
+  }
+  function loadData(){
+    return api('apps.json?ref='+BRANCH).then(function(j){
+      sha=j.sha; data=JSON.parse(decode(j.content));
+      data.apps=data.apps||[]; data.categories=data.categories||[];
+      return data;
+    });
+  }
+  function commit(msg){
+    return api('apps.json',{method:'PUT',body:JSON.stringify({message:msg,content:encode(JSON.stringify(data)),sha:sha,branch:BRANCH})})
+      .then(function(j){sha=j.content.sha;return j});
+  }
+  function uploadIcon(file,id){
+    return new Promise(function(res,rej){
+      var fr=new FileReader();
+      fr.onload=function(){
+        var s=String(fr.result), b64=s.split(',')[1]||'';
+        var ext=(file.name.split('.').pop()||'png').toLowerCase().replace(/[^a-z0-9]/g,'')||'png';
+        var name='icons/'+id+'-'+Date.now()+'.'+ext;
+        api(name,{method:'PUT',body:JSON.stringify({message:'icon '+name,content:b64,branch:BRANCH})})
+          .then(function(){res(RAW+name+'?v='+Date.now())}).catch(rej);
+      };
+      fr.onerror=rej;
+      fr.readAsDataURL(file);
+    });
+  }
+  function slug(s){
+    var base=String(s||'').trim().toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g,'-').replace(/^-+|-+$/g,'');
+    if(!base) base='app';
+    var id=base, i=2;
+    while(data.apps.some(function(a){return a.id===id})){id=base+'-'+i;i++}
+    return id;
+  }
+  function catName(id){var c=data.categories.filter(function(x){return x.id===id})[0];return c?c.name:id}
+  function fillCats(sel){
+    sel.innerHTML='';
+    data.categories.forEach(function(c){
+      var o=document.createElement('option');o.value=c.id;o.textContent=c.name;sel.appendChild(o);
+    });
+  }
+  function linkRow(host,name,url){
+    var wrap=document.createElement('div');wrap.className='link-row';
+    var a=document.createElement('input');a.placeholder='المصدر (جوجل بلاي)';a.value=name||'';
+    var b=document.createElement('input');b.placeholder='https://…';b.value=url||'';b.inputMode='url';
+    var x=document.createElement('button');x.type='button';x.className='danger';x.textContent='حذف';
+    x.onclick=function(){host.removeChild(wrap)};
+    wrap.appendChild(a);wrap.appendChild(b);wrap.appendChild(x);
+    host.appendChild(wrap);
+  }
+  function readLinks(host){
+    var out=[];
+    Array.prototype.forEach.call(host.querySelectorAll('.link-row'),function(r){
+      var ins=r.querySelectorAll('input');
+      var n=(ins[0].value||'').trim(), u=(ins[1].value||'').trim();
+      if(!u) return;
+      out.push({name:n||'رابط تحميل',url:u,primary:out.length===0,order:out.length+1});
+    });
+    return out;
+  }
+  function renderList(){
+    var q=($('search').value||'').trim().toLowerCase();
+    var host=$('list'); host.innerHTML='';
+    var apps=data.apps.slice().sort(function(a,b){return String(b.addedAt||'').localeCompare(String(a.addedAt||''))});
+    var shown=0;
+    apps.forEach(function(a){
+      if(q && (a.name+' '+(a.developer||'')).toLowerCase().indexOf(q)===-1) return;
+      shown++;
+      var row=document.createElement('div');row.className='row';
+      var img=document.createElement('img');img.src=a.icon||'';img.alt='';
+      var t=document.createElement('div');t.className='t';
+      var b=document.createElement('b');b.textContent=a.name||'بدون اسم';
+      var s=document.createElement('span');s.textContent=catName(a.category)+(a.published===false?' · مخفي':'');
+      t.appendChild(b);t.appendChild(s);
+      row.appendChild(img);row.appendChild(t);
+      row.onclick=function(){openEdit(a)};
+      host.appendChild(row);
+    });
+    $('count').textContent=data.apps.length+' تطبيق · ظاهر '+shown;
+    if(!shown){var e=document.createElement('div');e.className='empty';e.textContent='مفيش نتايج';host.appendChild(e)}
+  }
+  function openEdit(a){
+    editing=a;
+    $('editTitle').textContent='تعديل: '+(a.name||'');
+    $('eIcon').src=a.icon||'';
+    $('eFile').value='';
+    $('eName').value=a.name||'';
+    fillCats($('eCat')); $('eCat').value=a.category||(data.categories[0]||{}).id;
+    $('eNewCat').value='';
+    $('eDev').value=a.developer||'';
+    $('eDesc').value=a.description||'';
+    $('ePub').value=a.published===false?'0':'1';
+    var host=$('eLinks');host.innerHTML='';
+    (a.sources||[]).forEach(function(s){linkRow(host,s.name,s.url)});
+    if(!(a.sources||[]).length) linkRow(host,'','');
+    show('edit');
+  }
+  function show(tab){
+    $('tabApps').hidden = tab!=='apps';
+    $('tabEdit').hidden = tab!=='edit';
+    $('tabUpload').hidden = tab!=='upload';
+    $('tabSettings').hidden = tab!=='settings';
+    Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){
+      var t=b.getAttribute('data-tab');
+      b.className=(t===tab||(tab==='edit'&&t==='apps'))?'on':'';
+    });
+  }
+  function saveEdit(){
+    var name=$('eName').value.trim();
+    if(!name){toast('اكتب اسم التطبيق');return}
+    var links=readLinks($('eLinks'));
+    if(!links.length){toast('ضيف رابط تحميل واحد على الأقل');return}
+    var newCat=($('eNewCat').value||'').trim();
+    var btn=$('eSave');btn.disabled=true;btn.textContent='بيحفظ…';
+    var doIt=Promise.resolve();
+    if($('eFile').files[0]) doIt=uploadIcon($('eFile').files[0],editing.id).then(function(url){editing.icon=url});
+    doIt.then(function(){
+      if(newCat){var id=slug(newCat);data.categories.push({id:id,name:newCat});editing.category=id}
+      else editing.category=$('eCat').value;
+      editing.name=name;
+      editing.developer=$('eDev').value.trim();
+      editing.description=$('eDesc').value.trim();
+      editing.sources=links;
+      editing.published=$('ePub').value==='1';
+      return commit('update '+editing.name);
+    }).then(function(){
+      toast('اتحفظ');
+      renderList(); show('apps');
+    }).catch(function(e){toast('فشل: '+e.message)})
+      .then(function(){btn.disabled=false;btn.textContent='حفظ التعديلات'});
+  }
+  function deleteApp(){
+    if(!confirm('تحذف '+editing.name+' من الكتالوج؟')) return;
+    var i=data.apps.indexOf(editing);
+    if(i<0) return;
+    var removed=data.apps.splice(i,1)[0];
+    commit('delete '+removed.name).then(function(){toast('اتحذف');renderList();show('apps')})
+      .catch(function(e){data.apps.splice(i,0,removed);toast('فشل الحذف: '+e.message)});
+  }
+  function saveUpload(){
+    var name=$('uName').value.trim();
+    if(!name){toast('اكتب اسم التطبيق');return}
+    var links=readLinks($('uLinks'));
+    if(!links.length){toast('ضيف رابط تحميل واحد على الأقل');return}
+    var btn=$('uSave');btn.disabled=true;$('uState').textContent='بيترفع…';
+    var id=slug(name);
+    var p=Promise.resolve('');
+    if($('uFile').files[0]) p=uploadIcon($('uFile').files[0],id);
+    p.then(function(iconUrl){
+      var newCat=($('uNewCat').value||'').trim(), cat=$('uCat').value;
+      if(newCat){var cid=slug(newCat);data.categories.push({id:cid,name:newCat});cat=cid}
+      data.apps.push({
+        id:id,name:name,published:true,category:cat,
+        developer:$('uDev').value.trim(),icon:iconUrl||'',
+        description:$('uDesc').value.trim(),sources:links,
+        addedAt:new Date().toISOString().slice(0,19)
+      });
+      return commit('add '+name);
+    }).then(function(){
+      toast('اتنشر');
+      ['uName','uDev','uDesc','uNewCat'].forEach(function(k){$(k).value=''});
+      $('uFile').value=''; $('uIcon').src='';
+      $('uLinks').innerHTML=''; linkRow($('uLinks'),'جوجل بلاي','');
+      $('uState').textContent='';
+      fillCats($('uCat')); renderList();
+    }).catch(function(e){toast('فشل: '+e.message);$('uState').textContent=''})
+      .then(function(){btn.disabled=false});
+  }
+  function saveSettings(){
+    var u=$('sUser').value.trim(), p=$('sPass').value, p2=$('sPass2').value;
+    if(!u){toast('اكتب اسم المستخدم');return}
+    if(!p || p!==p2){toast('كلمتين المرور مش زي بعض');return}
+    var btn=$('sSave');btn.disabled=true;
+    sha256(p).then(function(h){
+      return api('auth.json?ref='+BRANCH).then(function(j){
+        var next={user:u,passSha256:h,note:'SHA-256 of the admin password. Change it from the panel settings.'};
+        return api('auth.json',{method:'PUT',body:JSON.stringify({message:'update admin credentials',content:encode(JSON.stringify(next,null,2)),sha:j.sha,branch:BRANCH})});
+      });
+    }).then(function(){
+      return loadAuth();
+    }).then(function(){
+      toast('اتحفظت بيانات الدخول');
+      $('sPass').value=''; $('sPass2').value='';
+      show('apps');
+    }).catch(function(e){toast('فشل: '+e.message)})
+      .then(function(){btn.disabled=false});
+  }
+  function enterPanel(){
+    $('loginCard').hidden=true; $('appWrap').hidden=false;
+    $('gear').hidden=false; $('lock').hidden=false;
+    $('sUser').value=(cfg&&cfg.user)||'';
+    boot();
+  }
+  function tryLogin(){
+    var u=$('lUser').value.trim(), p=$('lPass').value;
+    $('lMsg').textContent='';
+    if(!cfg){$('lMsg').textContent='تعذّر تحميل بيانات الدخول';return}
+    if(!u||!p){$('lMsg').textContent='اكتب الاسم وكلمة المرور';return}
+    sha256(p).then(function(h){
+      if(u.toLowerCase()===String(cfg.user||'').toLowerCase() && h===String(cfg.passSha256||'').toLowerCase()){
+        sessionStorage.setItem('bs-gate','1');
+        $('lPass').value='';
+        enterPanel();
+      } else {
+        $('lMsg').textContent='الاسم أو كلمة المرور غلط';
+      }
+    });
+  }
+  function boot(){
+    if(!token()){
+      $('authCard').hidden=false; $('tabs').hidden=true;
+      $('dot').className='dot'; $('whoTxt').textContent='مش متصل';
+      return;
+    }
+    $('whoTxt').textContent='بيتصل…';
+    loadData().then(function(){
+      $('authCard').hidden=true; $('tabs').hidden=false;
+      $('dot').className='dot on'; $('whoTxt').textContent='متصل';
+      fillCats($('uCat')); fillCats($('eCat'));
+      renderList(); show('apps');
+    }).catch(function(e){
+      $('authCard').hidden=false; $('tabs').hidden=true;
+      $('dot').className='dot'; $('whoTxt').textContent='مش متصل';
+      toast('التوكن مش شغال أو مش عنده صلاحية: '+e.message);
+    });
+  }
+  $('lBtn').onclick=tryLogin;
+  $('lPass').onkeydown=function(e){if(e.key==='Enter')tryLogin()};
+  $('saveToken').onclick=function(){
+    var t=$('token').value.trim();
+    if(!t){toast('الصق التوكن');return}
+    localStorage.setItem('bs-token',t);
+    boot();
+  };
+  $('clearToken').onclick=function(){localStorage.removeItem('bs-token');$('token').value='';boot()};
+  $('gear').onclick=function(){show('settings')};
+  $('lock').onclick=function(){sessionStorage.removeItem('bs-gate');location.reload()};
+  $('sSave').onclick=saveSettings;
+  $('sBack').onclick=function(){show('apps')};
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){
+    b.onclick=function(){show(b.getAttribute('data-tab'))};
+  });
+  $('search').oninput=renderList;
+  $('eSave').onclick=saveEdit;
+  $('eCancel').onclick=function(){show('apps')};
+  $('eDelete').onclick=deleteApp;
+  $('eAddLink').onclick=function(){linkRow($('eLinks'),'','')};
+  $('uAddLink').onclick=function(){linkRow($('uLinks'),'','')};
+  $('uSave').onclick=saveUpload;
+  $('uFile').onchange=function(){var f=this.files[0];if(f)$('uIcon').src=URL.createObjectURL(f)};
+  $('eFile').onchange=function(){var f=this.files[0];if(f)$('eIcon').src=URL.createObjectURL(f)};
+  linkRow($('uLinks'),'جوجل بلاي','');
+  loadAuth().catch(function(){}).then(function(){
+    if(sessionStorage.getItem('bs-gate')==='1') enterPanel();
+    else { $('loginCard').hidden=false; $('appWrap').hidden=true; }
+  });
+})();
+</script>
+</body>
+</html>
