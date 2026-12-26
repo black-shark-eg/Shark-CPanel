@@ -53,22 +53,11 @@ button:disabled{opacity:.55}
 <header>
   <img class="brand-logo" src="logo.svg?v=1" alt="" width="34" height="34">
   <b>Shark CPanel</b>
-  <span style="font-size:13px;color:var(--muted)"><span class="dot" id="dot"></span><span id="whoTxt">مقفول</span></span>
-  <button class="ghost mini" id="gear" hidden>إعدادات</button>
-  <button class="ghost mini" id="lock" hidden>قفل</button>
+  <span style="font-size:13px;color:var(--muted)"><span class="dot" id="dot"></span><span id="whoTxt">مش متصل</span></span>
+  <button class="ghost mini" id="logout" hidden>خروج ومسح التوكن</button>
 </header>
 <main>
-  <section id="loginCard" class="card">
-    <b>دخول لوحة النشر</b>
-    <label>اسم المستخدم</label>
-    <input id="lUser" autocomplete="username" autocapitalize="off" spellcheck="false">
-    <label>كلمة المرور</label>
-    <input id="lPass" type="password" autocomplete="current-password">
-    <div class="actions"><button id="lBtn">دخول</button></div>
-    <div class="hint" id="lMsg"></div>
-  </section>
-
-  <div id="appWrap" hidden>
+  <div id="appWrap">
     <section id="authCard" class="card">
       <b>اربط حسابك مرة واحدة</b>
       <p class="hint">الصق توكن GitHub من نوع Fine-grained صلاحية Contents: Read and write على ريبو Shark-CPanel. التوكن بيتخزن على تليفونك بس ومش بيتبعت لأي حاجة غير GitHub.</p>
@@ -98,7 +87,7 @@ button:disabled{opacity:.55}
         <div style="display:flex;gap:12px;align-items:center">
           <img id="eIcon" class="preview" alt="">
           <div style="flex:1">
-            <input id="eFile" type="file" accept="image/*">
+            <input id="eFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
             <div class="hint">لو مختارتش صورة جديدة، القديمة بتفضل زي ما هي.</div>
           </div>
         </div>
@@ -126,7 +115,7 @@ button:disabled{opacity:.55}
         <label>صورة التطبيق</label>
         <div style="display:flex;gap:12px;align-items:center">
           <img id="uIcon" class="preview" alt="">
-          <input id="uFile" type="file" accept="image/*">
+          <input id="uFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
         </div>
         <label>اسم التطبيق</label><input id="uName">
         <label>القسم</label><select id="uCat"></select>
@@ -141,19 +130,6 @@ button:disabled{opacity:.55}
       </div>
     </section>
 
-    <section id="tabSettings" hidden>
-      <div class="card">
-        <b>إعدادات الدخول</b>
-        <p class="hint">البيانات بتتحفظ في auth.json كـSHA-256 لكلمة المرور، من غير النص الصريح. لازم تكون متصل بالتوكن عشان تحفظ.</p>
-        <label>اسم المستخدم</label><input id="sUser" autocapitalize="off" spellcheck="false">
-        <label>كلمة مرور جديدة</label><input id="sPass" type="password" autocomplete="new-password">
-        <label>تأكيد كلمة المرور</label><input id="sPass2" type="password" autocomplete="new-password">
-        <div class="actions">
-          <button id="sSave">حفظ الإعدادات</button>
-          <button class="ghost" id="sBack">رجوع</button>
-        </div>
-      </div>
-    </section>
   </div>
 </main>
 <div id="toast"></div>
@@ -162,16 +138,10 @@ button:disabled{opacity:.55}
   var REPO='black-shark-eg/Shark-CPanel', BRANCH='main';
   var API='https://api.github.com/repos/'+REPO+'/contents/';
   var RAW='https://raw.githubusercontent.com/'+REPO+'/'+BRANCH+'/';
-  var data=null, sha=null, editing=null, cfg=null, icons=null;
+  var data=null, sha=null, editing=null, icons=null;
   function $(id){return document.getElementById(id)}
   function toast(m){var t=$('toast');t.textContent=m;t.className='on';setTimeout(function(){t.className=''},2800)}
   function token(){return localStorage.getItem('bs-token')||''}
-  function sha256(s){
-    var bytes=new TextEncoder().encode(String(s));
-    return crypto.subtle.digest('SHA-256',bytes).then(function(buf){
-      return Array.prototype.map.call(new Uint8Array(buf),function(b){return ('0'+b.toString(16)).slice(-2)}).join('');
-    });
-  }
   function api(path,opts){
     opts=opts||{};
     var h={'Accept':'application/vnd.github+json','Authorization':'Bearer '+token()};
@@ -207,12 +177,6 @@ button:disabled{opacity:.55}
   }
   function decode(b64){var bin=atob(String(b64).replace(/\s/g,''));return decodeURIComponent(escape(bin))}
   function encode(str){return btoa(unescape(encodeURIComponent(str)))}
-  function loadAuth(){
-    return fetch('auth.json?t='+Date.now(),{cache:'no-store'}).then(function(r){
-      if(!r.ok) throw new Error('HTTP '+r.status);
-      return r.json();
-    }).then(function(j){cfg=j;return cfg});
-  }
   function loadData(){
     return api('apps.json?ref='+BRANCH).then(function(j){
       sha=j.sha; data=JSON.parse(decode(j.content));
@@ -224,13 +188,31 @@ button:disabled{opacity:.55}
     return api('apps.json',{method:'PUT',body:JSON.stringify({message:msg,content:encode(JSON.stringify(data)),sha:sha,branch:BRANCH})})
       .then(function(j){sha=j.content.sha;return j});
   }
+  var ICON_TYPES={'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif'};
+  var ICON_MAX=2*1024*1024;
+  function iconExt(file){
+    if(!file) return '';
+    return ICON_TYPES[String(file.type||'').toLowerCase()]||'';
+  }
+  function checkIcon(file){
+    if(!file) return '';
+    var ext=iconExt(file);
+    if(!ext){toast('الملف مش صورة مسموحة. المسموح PNG أو JPG أو WEBP أو GIF بس');return ''}
+    if(file.size>ICON_MAX){toast('حجم الصورة أكبر من 2 ميجا. صغّرها وجرب تاني');return ''}
+    return ext;
+  }
+  function safeId(id){
+    var s=String(id||'').toLowerCase().replace(/[^a-z0-9-]/g,'').replace(/^-+|-+$/g,'').slice(0,40);
+    return s||'app';
+  }
   function uploadIcon(file,id){
+    var ext=checkIcon(file);
+    if(!ext) return Promise.reject(new Error('صورة غير مسموحة'));
     return new Promise(function(res,rej){
       var fr=new FileReader();
       fr.onload=function(){
         var s=String(fr.result), b64=s.split(',')[1]||'';
-        var ext=(file.name.split('.').pop()||'png').toLowerCase().replace(/[^a-z0-9]/g,'')||'png';
-        var name='icons/'+id+'-'+Date.now()+'.'+ext;
+        var name='icons/'+safeId(id)+'-'+Date.now()+'.'+ext;
         api(name,{method:'PUT',body:JSON.stringify({message:'icon '+name,content:b64,branch:BRANCH})})
           .then(function(){res(RAW+name+'?v='+Date.now())}).catch(rej);
       };
@@ -325,7 +307,6 @@ button:disabled{opacity:.55}
     $('tabApps').hidden = tab!=='apps';
     $('tabEdit').hidden = tab!=='edit';
     $('tabUpload').hidden = tab!=='upload';
-    $('tabSettings').hidden = tab!=='settings';
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){
       var t=b.getAttribute('data-tab');
       b.className=(t===tab||(tab==='edit'&&t==='apps'))?'on':'';
@@ -337,6 +318,7 @@ button:disabled{opacity:.55}
     var links=readLinks($('eLinks'));
     if(!links.length){toast('ضيف رابط تحميل واحد على الأقل');return}
     var newCat=($('eNewCat').value||'').trim();
+    if($('eFile').files[0] && !checkIcon($('eFile').files[0])) return;
     var btn=$('eSave');btn.disabled=true;btn.textContent='بيحفظ…';
     var doIt=Promise.resolve();
     if($('eFile').files[0]) doIt=uploadIcon($('eFile').files[0],editing.id).then(function(url){editing.icon=url});
@@ -368,6 +350,7 @@ button:disabled{opacity:.55}
     if(!name){toast('اكتب اسم التطبيق');return}
     var links=readLinks($('uLinks'));
     if(!links.length){toast('ضيف رابط تحميل واحد على الأقل');return}
+    if($('uFile').files[0] && !checkIcon($('uFile').files[0])) return;
     var btn=$('uSave');btn.disabled=true;$('uState').textContent='بيترفع…';
     var id=slug(name);
     var p=Promise.resolve('');
@@ -392,52 +375,15 @@ button:disabled{opacity:.55}
     }).catch(function(e){toast('فشل: '+e.message);$('uState').textContent=''})
       .then(function(){btn.disabled=false});
   }
-  function saveSettings(){
-    var u=$('sUser').value.trim(), p=$('sPass').value, p2=$('sPass2').value;
-    if(!u){toast('اكتب اسم المستخدم');return}
-    if(!p || p!==p2){toast('كلمتين المرور مش زي بعض');return}
-    var btn=$('sSave');btn.disabled=true;
-    sha256(p).then(function(h){
-      return api('auth.json?ref='+BRANCH).then(function(j){
-        var next={user:u,passSha256:h,note:'SHA-256 of the admin password. Change it from the panel settings.'};
-        return api('auth.json',{method:'PUT',body:JSON.stringify({message:'update admin credentials',content:encode(JSON.stringify(next,null,2)),sha:j.sha,branch:BRANCH})});
-      });
-    }).then(function(){
-      return loadAuth();
-    }).then(function(){
-      toast('اتحفظت بيانات الدخول');
-      $('sPass').value=''; $('sPass2').value='';
-      show('apps');
-    }).catch(function(e){toast('فشل: '+e.message)})
-      .then(function(){btn.disabled=false});
-  }
-  function enterPanel(){
-    $('loginCard').hidden=true; $('appWrap').hidden=false;
-    $('gear').hidden=false; $('lock').hidden=false;
-    $('sUser').value=(cfg&&cfg.user)||'';
-    boot();
-  }
-  function tryLogin(){
-    var u=$('lUser').value.trim(), p=$('lPass').value;
-    $('lMsg').textContent='';
-    if(!cfg){$('lMsg').textContent='تعذّر تحميل بيانات الدخول';return}
-    if(!u||!p){$('lMsg').textContent='اكتب الاسم وكلمة المرور';return}
-    sha256(p).then(function(h){
-      if(u.toLowerCase()===String(cfg.user||'').toLowerCase() && h===String(cfg.passSha256||'').toLowerCase()){
-        sessionStorage.setItem('bs-gate','1');
-        $('lPass').value='';
-        enterPanel();
-      } else {
-        $('lMsg').textContent='الاسم أو كلمة المرور غلط';
-      }
-    });
+  function showTokenScreen(){
+    $('authCard').hidden=false; $('tabs').hidden=true;
+    $('tabApps').hidden=true; $('tabEdit').hidden=true; $('tabUpload').hidden=true;
+    $('dot').className='dot'; $('whoTxt').textContent='مش متصل';
+    $('logout').hidden=true;
   }
   function boot(){
-    if(!token()){
-      $('authCard').hidden=false; $('tabs').hidden=true;
-      $('dot').className='dot'; $('whoTxt').textContent='مش متصل';
-      return;
-    }
+    if(!token()){showTokenScreen();return}
+    $('logout').hidden=false;
     $('whoTxt').textContent='بيتصل…';
     loadIcons().then(function(){if(data)renderList()});
     loadData().then(function(){
@@ -446,13 +392,10 @@ button:disabled{opacity:.55}
       fillCats($('uCat')); fillCats($('eCat'));
       renderList(); show('apps');
     }).catch(function(e){
-      $('authCard').hidden=false; $('tabs').hidden=true;
-      $('dot').className='dot'; $('whoTxt').textContent='مش متصل';
+      showTokenScreen();
       toast('التوكن مش شغال أو مش عنده صلاحية: '+e.message);
     });
   }
-  $('lBtn').onclick=tryLogin;
-  $('lPass').onkeydown=function(e){if(e.key==='Enter')tryLogin()};
   $('saveToken').onclick=function(){
     var t=$('token').value.trim();
     if(!t){toast('الصق التوكن');return}
@@ -460,10 +403,13 @@ button:disabled{opacity:.55}
     boot();
   };
   $('clearToken').onclick=function(){localStorage.removeItem('bs-token');$('token').value='';boot()};
-  $('gear').onclick=function(){show('settings')};
-  $('lock').onclick=function(){sessionStorage.removeItem('bs-gate');location.reload()};
-  $('sSave').onclick=saveSettings;
-  $('sBack').onclick=function(){show('apps')};
+  $('logout').onclick=function(){
+    localStorage.removeItem('bs-token');
+    data=null; sha=null; editing=null; icons=null;
+    $('token').value=''; $('list').innerHTML=''; $('count').textContent='';
+    showTokenScreen();
+    toast('اتمسح التوكن');
+  };
   Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){
     b.onclick=function(){show(b.getAttribute('data-tab'))};
   });
@@ -474,15 +420,23 @@ button:disabled{opacity:.55}
   $('eAddLink').onclick=function(){linkRow($('eLinks'),'','')};
   $('uAddLink').onclick=function(){linkRow($('uLinks'),'','')};
   $('uSave').onclick=saveUpload;
-  $('uFile').onchange=function(){var f=this.files[0];if(f)$('uIcon').src=URL.createObjectURL(f)};
-  $('eFile').onchange=function(){var f=this.files[0];if(f)$('eIcon').src=URL.createObjectURL(f)};
+  $('uFile').onchange=function(){
+    var f=this.files[0];
+    if(!f){$('uIcon').src='';return}
+    if(!checkIcon(f)){this.value='';$('uIcon').src='';return}
+    $('uIcon').src=URL.createObjectURL(f);
+  };
+  $('eFile').onchange=function(){
+    var f=this.files[0];
+    if(!f){$('eIcon').src=iconOf(editing||{});return}
+    if(!checkIcon(f)){this.value='';$('eIcon').src=iconOf(editing||{});return}
+    $('eIcon').src=URL.createObjectURL(f);
+  };
   linkRow($('uLinks'),'جوجل بلاي','');
-  loadAuth().catch(function(){}).then(function(){
-    if(sessionStorage.getItem('bs-gate')==='1') enterPanel();
-    else { $('loginCard').hidden=false; $('appWrap').hidden=true; }
-  });
+  boot();
 })();
 </script>
 </body>
 </html>
+
 
