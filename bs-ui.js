@@ -30,7 +30,10 @@
       home: ['M3 10.5 12 3l9 7.5', 'M5.5 9.5V21h13V9.5'],
       search: ['M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z', 'm16.2 16.2 4.3 4.3'],
       info: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z', 'M12 10.5v6', 'M12 7.4v.1'],
-      chevron: ['M9 6l6 6-6 6']
+      chevron: ['M9 6l6 6-6 6'],
+      grid: ['M4 4h6v6H4z', 'M14 4h6v6h-6z', 'M4 14h6v6H4z', 'M14 14h6v6h-6z'],
+      book: ['M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5v-13Z', 'M11 4h7.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H11'],
+      wrench: ['M14.5 6.5a3.5 3.5 0 0 1-4.6 4.6L5 16v3h3l4.9-4.9a3.5 3.5 0 0 0 4.6-4.6l-2 2-2-2 2-2Z']
     };
     var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     s.setAttribute('viewBox', '0 0 24 24');
@@ -265,6 +268,71 @@
     'html,body{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;-webkit-touch-callout:none}',
     'input,textarea,select,option,[contenteditable="true"]{-webkit-user-select:text;-moz-user-select:text;-ms-user-select:text;user-select:text}',
     'img{-webkit-user-drag:none;user-drag:none}',
+    '.bs-slide{width:100%;max-width:304px;margin:0 auto;border:1px solid #d7dee8;border-radius:14px;background:#f9f9f9;padding:11px 11px 10px}',
+    '.bs-slide-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}',
+    '.bs-slide-label{font-size:12.5px;font-weight:800;color:#222}',
+    '.bs-slide-hint{font-size:10.5px;font-weight:700;color:#8b8b8b}',
+    '.bs-slide-track{position:relative;height:56px;border-radius:11px;background:linear-gradient(90deg,#eef4fb,#e4eefa);border:1px solid #dbe6f2;overflow:hidden;touch-action:none}',
+    '.bs-slide-slot{position:absolute;top:8px;right:42%;left:auto;width:40px;height:40px;border-radius:10px;border:2px dashed #9db6d4;background:rgba(255,255,255,.55)}',
+    '.bs-slide-handle{position:absolute;top:8px;right:0;left:auto;width:40px;height:40px;border-radius:10px;background:var(--grad-accent);box-shadow:0 6px 14px rgba(3,162,247,.35);display:grid;place-items:center;cursor:grab;touch-action:none}',
+    '.bs-slide-handle svg{width:20px;height:20px;color:#fff}',
+    '.bs-slide-handle.is-drag{cursor:grabbing}',
+    '.bs-slide-track.is-done .bs-slide-handle{background:#1e9e4a;box-shadow:0 6px 14px rgba(30,158,74,.35)}',
+    '.bs-slide-track.is-done .bs-slide-slot{border-style:solid;border-color:#1e9e4a;background:#eaf7ee}',
+    '.bs-page{display:flex;flex-direction:column;gap:10px}',
+    '.bs-page h1{margin:0;font-size:1.4rem;font-weight:800;color:var(--ink)}',
+    '.bs-page .bs-sub{margin:0;font-size:12.5px;color:var(--muted)}',
+    '.bs-chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 4px;margin:0 -14px;padding-inline:14px}',
+    '.bs-chips::-webkit-scrollbar{display:none}',
+    '.bs-chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:12px;padding:6px 10px;font:inherit;font-size:12px;font-weight:700;color:var(--body);cursor:pointer;white-space:nowrap}',
+    '.bs-chip.is-active{color:var(--accent);border-color:#bfe3fd;background:#f5fbff}',
+    '.bs-chip b{margin-inline-start:5px;color:var(--accent)}',
+    '.bs-books{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}',
+    '.bs-book{display:flex;flex-direction:column;gap:7px;background:#F8FBFF;border:1px solid var(--line);border-radius:16px;padding:11px;text-decoration:none;min-height:112px}',
+    '.bs-book:active{transform:scale(.985)}',
+    '.bs-book .bm{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:12px}',
+    '.bs-book h3{margin:0;font-size:13px;font-weight:700;line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}',
+    '.bs-book .bm2{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto;font-size:10.5px;color:var(--muted)}',
+    '.bs-book .bm2 span{background:#eef6ff;border-radius:8px;padding:2px 6px;font-weight:700}',
+    '.bs-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f1f6fc;border:1px solid var(--line);border-radius:16px;padding:5px}',
+    '.bs-seg button{border:0;background:transparent;border-radius:12px;padding:9px 6px;font:inherit;font-size:13.5px;font-weight:800;color:var(--muted);cursor:pointer}',
+    '.bs-seg button.is-active{background:#fff;color:var(--accent);box-shadow:0 6px 16px rgba(3,162,247,.14)}',
+    '.bs-note{display:flex;gap:9px;align-items:flex-start;padding:11px 12px;border-radius:15px;background:#fff8e8;border:1px solid #f7e2b8;color:#7a5a12;font-size:12.5px;line-height:1.7}',
+    '.bs-note svg{flex:0 0 auto;width:17px;height:17px;margin-top:3px;stroke:#c98a00;fill:none;stroke-width:2}',
+    '.bs-tools{display:flex;flex-direction:column;gap:9px}',
+    '.bs-tool{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}',
+    '.bs-tool[open]{border-color:#bfe3fd;box-shadow:var(--shadow)}',
+    '.bs-tool>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;padding:12px 13px}',
+    '.bs-tool>summary::-webkit-details-marker{display:none}',
+    '.bs-tool .tn{flex:1 1 auto;line-height:1.5;word-break:break-word}',
+    '.bs-tool .tn b{font-size:14px;font-weight:800;color:var(--ink)}',
+    '.bs-tool .tn i{font-style:normal;font-size:11.5px;font-weight:600;color:var(--muted)}',
+    '.bs-tool .tdanger{font-size:10px;font-weight:800;color:#fff;background:#d21f1f;border-radius:8px;padding:2px 7px}',
+    '.bs-tool .chev{color:var(--muted);transition:transform .2s ease;flex:0 0 auto}',
+    '.bs-tool[open] .chev{transform:rotate(180deg)}',
+    '.bs-tool .tb{padding:0 13px 13px}',
+    '.bs-warn{display:flex;gap:9px;align-items:flex-start;border-radius:13px;padding:10px 11px;margin-bottom:10px;font-size:12px;line-height:1.7;font-weight:700}',
+    '.bs-warn svg{flex:0 0 auto;width:17px;height:17px;margin-top:3px;fill:none;stroke-width:2}',
+    '.bs-warn-hard{background:#fff1f1;border:1px solid #f6c9c9;color:#8f1414}',
+    '.bs-warn-hard svg{stroke:#d21f1f}',
+    '.bs-warn-soft{background:#fff8e8;border:1px solid #f7e2b8;color:#7a5a12}',
+    '.bs-warn-soft svg{stroke:#c98a00}',
+    '.bs-tdesc{margin:0 0 9px;font-size:12.5px;line-height:1.75;color:var(--body)}',
+    '.bs-cmds-head{font-size:12px;font-weight:800;color:var(--ink);margin-bottom:6px}',
+    '.bs-cmd{display:flex;align-items:flex-start;gap:8px;background:#0A1220;border-radius:12px;padding:8px 9px;margin-bottom:6px}',
+    '.bs-cmd code{flex:1 1 auto;direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.6;color:#d7e9ff;overflow-wrap:anywhere;white-space:pre-wrap}',
+    '.bs-cmd .cp{flex:0 0 auto;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#cfe6ff;border-radius:9px;padding:5px 7px;font:inherit;font-size:10.5px;font-weight:800;cursor:pointer}',
+    '.bs-cmd .cp.done{background:#0e9f6e;border-color:#0e9f6e;color:#fff}',
+    '.bs-tfoot{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}',
+    '.bs-tfoot a{font-size:11.5px;font-weight:800;color:var(--accent);border:1px solid #bfe3fd;border-radius:11px;padding:6px 10px;background:#f5fbff;text-decoration:none}',
+    '.bs-lessons{margin-top:14px}',
+    '.bs-lessons summary{cursor:pointer;font-weight:800;font-size:13.5px;color:var(--ink);padding:9px 0}',
+    '.bs-lesson{display:flex;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line-2);font-size:12.5px}',
+    '.bs-lesson a{flex:1 1 auto;color:var(--body);text-decoration:none}',
+    '.bs-lesson .k{font-size:10px;font-weight:800;color:var(--muted);background:#f1f6fc;border-radius:7px;padding:2px 6px;white-space:nowrap}',
+    '.bs-lesson .dt{font-size:10.5px;color:var(--muted);white-space:nowrap}',
+    '.bs-more{margin-top:16px}',
+    '.bs-more summary{cursor:pointer;font-weight:800;font-size:13.5px;color:var(--ink);padding:9px 0}',
     '.bs-social .bs-badge{position:absolute;inset-inline-end:-3px;inset-block-start:-3px;min-width:16px;height:16px;border-radius:999px;background:var(--accent);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;padding:0 3px;box-shadow:0 2px 6px rgba(2,110,244,.4)}'
   ].join('\n');
 
@@ -276,28 +344,24 @@
 
   /* ---------- content ---------- */
   var ABOUT = [
-    ['p', 'مرحباً بك في BLACK SHARK، منصتك التقنية المتكاملة لاكتشاف التطبيقات والأدوات التقنية وتعلم التكنولوجيا والبرمجة والأمن السيبراني مباشرة من هاتفك، دون الحاجة إلى كمبيوتر أو لابتوب.'],
-    ['h3', '🚀 ماذا نقدم؟'],
+    ['p', 'يُعد BLACK SHARK مستودعًا تقنيًا رقميًا متكاملًا، يهدف إلى جمع وتنظيم وتوفير مجموعة واسعة من الموارد والأدوات الرقمية في مكان واحد، ليكون وجهة تقنية متخصصة للمهتمين بالتكنولوجيا والبرمجة والأمن السيبراني وأنظمة التشغيل.'],
+    ['h3', '🚀 ماذا يضم المستودع؟'],
+    ['p', 'يحتوي المستودع على مجموعة متنوعة من الموارد التقنية، تشمل:'],
     ['ul', [
-      'تطبيقات الأمن السيبراني Cybersecurity: تطبيقات وأدوات الأمن السيبراني، أمن المعلومات، الاختبار الأمني، تحليل الثغرات والاختراق الأخلاقي.',
-      'أدوات أمان الهاتف Phone Security: أدوات فحص الهاتف، تحليل معلومات الجهاز، اختبار الحماية، فحص النظام واكتشاف المشكلات الأمنية.',
-      'أدوات الشبكات والواي فاي Wi-Fi & Networking: أدوات الشبكات والواي فاي، تحليل الاتصالات، إدارة الشبكات، اختبار الاتصال وأدوات الشبكات المتقدمة.',
-      'خدمات الشبكات الافتراضية VPN Services: مجموعة متنوعة من تطبيقات VPN الاحترافية، بخيارات مدفوعة ومجانية، لتوفير الخصوصية وحماية الاتصال.',
-      'متصفحات الإنترنت Web Browsers: متصفحات الإنترنت بمختلف أنواعها، مع التركيز على الخصوصية والحماية والأمان وسرعة التصفح وحجب التتبع والإعلانات.',
-      'أدوات البرمجة والتطوير Programming & Development: تطبيقات وأدوات تعلم وتطوير البرمجيات بمختلف لغات البرمجة، مثل Python وJava وKotlin وC وC++ وPHP وJavaScript وغيرها.',
-      'محررات الأكواد Code Editors: محررات أكواد احترافية لتحرير وكتابة وتطوير المشاريع البرمجية، مثل VS Code وQuickEdit وHTML Editor وغيرها، مع أدوات تحرير HTML وCSS وJavaScript وPHP وPython والعديد من اللغات الأخرى.',
-      'بيئات تشغيل البرمجة Programming Environments: بيئات تشغيل وتنفيذ الأكواد والبرامج مباشرة من الهاتف، مثل Pydroid 3 وCxxdroid وSketchware Pro وغيرها، مع أدوات بناء وتجربة المشاريع البرمجية.',
-      'أنظمة لينكس والطرفية Linux & Terminals: تطبيقات وبيئات Linux وKali Linux وKali NetHunter وTermux، وأدوات الطرفية وسطر الأوامر وتشغيل بيئات العمل والأدوات المختلفة.',
-      'مدراء الملفات File Managers: تطبيقات إدارة الملفات، استكشاف ملفات النظام، ضغط وفك ضغط الملفات، إدارة المجلدات والتعامل مع ملفات المشاريع.',
-      'أدوات الذكاء الاصطناعي AI Tools: تطبيقات وأدوات الذكاء الاصطناعي، المساعدات الذكية، توليد المحتوى، البرمجة بالذكاء الاصطناعي وأدوات الإنتاجية.',
-      'تطبيقات التصوير والوسائط Photography & Multimedia: تطبيقات التصوير الفوتوغرافي، تحرير الصور، تعديل الفيديو، تسجيل الشاشة، الصوت وأدوات الوسائط المتعددة.',
-      'أدوات المراقبة والخدمات Monitoring & Utilities: أدوات مراقبة وفحص الأجهزة، معلومات النظام، إدارة التطبيقات، أدوات الهاتف المتقدمة، إدارة المكالمات والتسجيل وفق الإمكانيات والأذونات المتاحة.',
-      'تطبيقات متنوعة More Applications: مجموعة واسعة من التطبيقات والأدوات الأخرى في مجالات تقنية واستخدامات متنوعة.'
+      '• التطبيقات والبرامج: تطبيقات وأدوات مخصصة لأنظمة أندرويد، تغطي مختلف الاستخدامات التقنية والعملية.',
+      '• أدوات الأمن السيبراني: موارد وأدوات متخصصة في أمن المعلومات والحماية الرقمية والاختبارات الأمنية والتوعية بالمخاطر الإلكترونية.',
+      '• أدوات لينكس وكالي لينكس: أدوات وملفات وموارد متعلقة بأنظمة لينكس وبيئات كالي لينكس، بما يشمل أدوات الطرفية وسطر الأوامر.',
+      '• الكتب والمراجع التقنية: كتب رقمية ومراجع متخصصة ومواد معرفية في مجالات البرمجة والشبكات والأمن السيبراني وأنظمة التشغيل.',
+      '• أدوات البرمجة والتطوير: محررات أكواد وبيئات تطوير وتشغيل وأدوات بناء المشاريع والتعامل مع لغات البرمجة المختلفة.',
+      '• أدوات الذكاء الاصطناعي: تطبيقات ومساعدات ذكية وأدوات تعتمد على تقنيات الذكاء الاصطناعي.',
+      '• أدوات الشبكات والاتصالات: موارد لفحص الشبكات وتحليل الاتصالات وإدارة البيئات الشبكية.',
+      '• المصادر التعليمية: شروحات ومواد تعليمية ومحتوى تقني يساعد على اكتساب المعرفة وتطوير المهارات.',
+      '• الملفات والموارد الرقمية: مشاريع وملفات وأدوات تقنية متنوعة تخدم مجالات الاستخدام والتطوير المختلفة.'
     ]],
-    ['h3', '🛡️ الجودة والأمان:'],
-    ['p', 'نحرص على فحص ومراجعة التطبيقات وروابط التحميل قبل نشرها، والاعتماد على المصادر والمواقع الرسمية قدر الإمكان، مع توفير معلومات التطبيقات ومتطلباتها وروابطها.'],
-    ['h3', '📥 مصادر التحميل:'],
-    ['p', 'روابط تحميل مباشرة من المواقع والمصادر الرسمية، بالإضافة إلى التطبيقات والأدوات المطورة بواسطة BLACK SHARK والمتاحة عبر قناتنا الرسمية.']
+    ['h3', '🛡️ الجودة والمصداقية'],
+    ['p', 'نعمل على تنظيم المحتوى ومراجعة الموارد وروابط التحميل قدر الإمكان، مع الاهتمام بتوفير معلومات واضحة حول الملفات ومتطلباتها ومصادرها، والاعتماد على المصادر الرسمية والموثوقة متى توفرت.'],
+    ['h3', '🎯 هدفنا'],
+    ['p', 'تسهيل الوصول إلى المعرفة والأدوات التقنية، وتوفير بيئة رقمية تجمع بين التعلم والتطوير والاستكشاف، مع إتاحة موارد متنوعة تناسب احتياجات المستخدمين بمختلف مستوياتهم واهتماماتهم التقنية.']
   ];
 
   var DEV_TEXT = 'مبرمج ومطوّر تطبيقات أندرويد ومواقع ويب، ماهر في Python - PHP - JavaScript - HTML - CSS، وتطوير بوتات تيليجرام وتعديل التطبيقات. مهتم بالأمن السيبراني وصناعة المحتوى التقني.';
@@ -382,7 +446,7 @@
   function renderAbout(host) {
     host.innerHTML = '';
     var main = el('div', { class: 'bs-about-main' }, [
-      el('h1', {}, [document.createTextNode('BLACK '), el('span', { text: 'SHARK' })])
+      el('h1', { text: 'عن الموقع' })
     ]);
     ABOUT.forEach(function (block) {
       if (block[0] === 'p') main.appendChild(el('p', { text: block[1] }));
@@ -497,21 +561,24 @@
     var g = document.getElementById('bs-gate');
     if (g) return g;
 
-    /* step 1: robot check */
-    var box = el('div', { class: 'bs-robot-box', id: 'bs-robot-box', role: 'checkbox', 'aria-checked': 'false', tabindex: '0' });
-    var robot = el('div', { class: 'bs-robot' }, [
-      box,
-      el('span', { class: 'bs-robot-label', text: 'أنا لست روبوت' }),
-      el('span', { class: 'bs-robot-brand' }, [
-        el('span', { text: 'reCAPTCHA' }),
-        el('br'),
-        el('span', { text: 'الخصوصية - الشروط' })
-      ])
+    /* step 2: slider puzzle (replaces the robot checkbox) */
+    var slideTrack = el('div', { class: 'bs-slide-track', id: 'bs-slide-track' });
+    var slideSlot = el('div', { class: 'bs-slide-slot', id: 'bs-slide-slot' });
+    var slideHandle = el('div', { class: 'bs-slide-handle', id: 'bs-slide-handle', role: 'slider', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0', 'aria-label': 'اسحب القطعة إلى مكانها', tabindex: '0' });
+    slideHandle.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H9"/><path d="m14 7-5 5 5 5"/></svg>';
+    slideTrack.appendChild(slideSlot);
+    slideTrack.appendChild(slideHandle);
+    var slideWrap = el('div', { class: 'bs-slide', id: 'bs-slide' }, [
+      el('div', { class: 'bs-slide-top' }, [
+        el('span', { class: 'bs-slide-label', text: 'تحقق أمني' }),
+        el('span', { class: 'bs-slide-hint', id: 'bs-slide-hint', text: 'اسحب القطعة حتى تكتمل' })
+      ]),
+      slideTrack
     ]);
     var verify = el('div', { class: 'bs-gate-verify', id: 'bs-gate-verify' }, [
       el('div', { class: 'bs-gate-steps', text: 'الخطوة 2 من 2' }),
-      el('p', { text: 'أكد أنك لست روبوتاً للدخول إلى الموقع.' }),
-      robot
+      el('p', { text: 'اسحب القطعة إلى مكانها لإكمال الشكل والدخول إلى الموقع.' }),
+      slideWrap
     ]);
 
     /* step 2: terms */
@@ -542,35 +609,99 @@
       g.setAttribute('data-step', 'terms');
       robotOk = true;
     }
-    box.addEventListener('click', function () {
-      if (robotOk || box.classList.contains('is-busy')) return;
-      box.classList.add('is-busy');
-      box.innerHTML = '<span class="bs-robot-spin"></span>';
-      setTimeout(function () {
-        box.classList.remove('is-busy');
-        box.classList.add('is-done');
-        box.innerHTML = tickSvg();
-        box.setAttribute('aria-checked', 'true');
-        robotOk = true;
-        setTimeout(acceptGate, 700);
-      }, 750);
+    var slotPos = 0, handlePos = 0, maxPos = 0, dragging = false, startX = 0, startPos = 0, solved = false;
+    function setPos(px) {
+      handlePos = Math.max(0, Math.min(maxPos, px));
+      slideHandle.style.right = handlePos + 'px';
+      slideHandle.style.left = 'auto';
+      slideHandle.setAttribute('aria-valuenow', String(maxPos ? Math.round(handlePos * 100 / maxPos) : 0));
+    }
+    function measure() {
+      var w = slideTrack.clientWidth || 0;
+      if (!w) return;
+      var hw = slideHandle.offsetWidth || 40;
+      maxPos = Math.max(1, w - hw - 6);
+      if (!slotPos) {
+        var frac = 0.34 + Math.random() * 0.24;
+        slotPos = Math.round(maxPos * frac);
+      }
+      slotPos = Math.max(30, Math.min(maxPos, slotPos));
+      slideSlot.style.right = slotPos + 'px';
+      slideSlot.style.left = 'auto';
+      setPos(handlePos);
+    }
+    function finishSlide() {
+      if (solved) return;
+      solved = true;
+      robotOk = true;
+      setPos(slotPos);
+      slideTrack.classList.add('is-done');
+      slideHandle.innerHTML = tickSvg();
+      var hint = document.getElementById('bs-slide-hint');
+      if (hint) hint.textContent = 'تم التحقق';
+      setTimeout(acceptGate, 650);
+    }
+    function down(e) {
+      if (solved) return;
+      measure();
+      var tr = slideTrack.getBoundingClientRect();
+      if (tr.width) {
+        maxPos = Math.max(1, Math.round(tr.width) - (slideHandle.offsetWidth || 40) - 6);
+        if (!slotPos) slotPos = Math.round(maxPos * (0.34 + Math.random() * 0.24));
+        slideSlot.style.right = slotPos + 'px';
+        slideSlot.style.left = 'auto';
+      }
+      dragging = true;
+      slideHandle.classList.add('is-drag');
+      var t = e.touches ? e.touches[0] : e;
+      startX = t.clientX;
+      startPos = handlePos;
+      if (e.preventDefault) e.preventDefault();
+    }
+    function move(e) {
+      if (!dragging || solved) return;
+      var t = e.touches ? e.touches[0] : e;
+      setPos(startPos + (startX - t.clientX));
+      if (e.preventDefault) e.preventDefault();
+    }
+    function up() {
+      if (!dragging || solved) return;
+      dragging = false;
+      slideHandle.classList.remove('is-drag');
+      if (Math.abs(handlePos - slotPos) <= 18) finishSlide();
+      else setPos(0);
+    }
+    slideHandle.addEventListener('mousedown', down);
+    document.addEventListener('mousemove', move);
+    document.addEventListener('mouseup', up);
+    slideHandle.addEventListener('touchstart', down, { passive: false });
+    document.addEventListener('touchmove', move, { passive: false });
+    document.addEventListener('touchend', up);
+    slideHandle.addEventListener('keydown', function (e) {
+      if (solved) return;
+      if (!maxPos) measure();
+      if (e.key === 'ArrowLeft' || e.key === 'Left') { setPos(handlePos + 12); e.preventDefault(); }
+      else if (e.key === 'ArrowRight' || e.key === 'Right') { setPos(handlePos - 12); e.preventDefault(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); finishSlide(); }
     });
-    box.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); box.click(); }
-    });
+    window.addEventListener('resize', function () { if (!solved) measure(); });
+    setTimeout(measure, 150);
     cb.addEventListener('change', function () { agreeOk = !!cb.checked; if (agreeOk) msg.textContent = ''; refresh(); });
     go.addEventListener('click', function () {
       if (!agreeOk) { msg.textContent = 'يجب أن توافق على الشروط والأحكام أولاً.'; return; }
       g.setAttribute('data-step', 'verify');
+      setTimeout(measure, 30);
     });
     cancel.addEventListener('click', leaveSite);
     refresh();
+    g.__measure = measure;
     return g;
   }
   function openGate() {
     var g = gateEl();
     g.classList.add('is-open');
     document.body.classList.add('bs-locked');
+    if (g.__measure) setTimeout(g.__measure, 80);
   }
   function acceptGate() {
     try { localStorage.setItem(TERMS_KEY, '1'); } catch (e) {}
@@ -612,13 +743,254 @@
     if (mod && e.shiftKey && (k === 'i' || k === 'j' || k === 'c')) { e.preventDefault(); return; }
   }, true);
 
+  /* ---------- data for the new tabs ---------- */
+  var BOOKS_URLS = [RAW + 'books.json', 'https://cdn.jsdelivr.net/gh/black-shark-eg/Shark-CPanel@main/books.json', 'https://black-shark-eg.github.io/Shark-CPanel/books.json'];
+  var TOOLS_URLS = {
+    termux: [RAW + 'tools-termux.json', 'https://cdn.jsdelivr.net/gh/black-shark-eg/Shark-CPanel@main/tools-termux.json', 'https://black-shark-eg.github.io/Shark-CPanel/tools-termux.json'],
+    kali: [RAW + 'tools-kali.json', 'https://cdn.jsdelivr.net/gh/black-shark-eg/Shark-CPanel@main/tools-kali.json', 'https://black-shark-eg.github.io/Shark-CPanel/tools-kali.json']
+  };
+  var BOOKS = null, TOOLS = { termux: null, kali: null };
+
+  function getJson(urls, cb) {
+    (function next(i) {
+      if (i >= urls.length) { cb(null); return; }
+      fetch(urls[i], { cache: 'force-cache' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (d) { cb(d); })
+        .catch(function () { next(i + 1); });
+    })(0);
+  }
+  function copyCmd(text, btn) {
+    function ok() {
+      if (!btn) return;
+      var old = btn.getAttribute('data-l') || btn.textContent;
+      btn.setAttribute('data-l', old);
+      btn.textContent = 'تم النسخ';
+      btn.classList.add('done');
+      setTimeout(function () { btn.textContent = old; btn.classList.remove('done'); }, 1400);
+    }
+    function fb() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); ok(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fb);
+    else fb();
+  }
+  function normAr(x) {
+    return String(x || '').toLowerCase()
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+      .replace(/[\s\-_.,:;!?()\[\]{}'"\/\\|+*&^%$#@~`=<>]+/g, '');
+  }
+  function hit(hay, q) {
+    var h = String(hay || '').toLowerCase(), s2 = String(q || '').toLowerCase().trim();
+    if (!s2) return true;
+    if (h.indexOf(s2) !== -1) return true;
+    var nh = normAr(h), nq = normAr(s2);
+    if (nq && nh.indexOf(nq) !== -1) return true;
+    return s2.split(/\s+/).filter(Boolean).map(normAr).filter(Boolean).every(function (t) { return nh.indexOf(t) !== -1; });
+  }
+  function fmtD(d) {
+    var p = String(d || '').split('-');
+    return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : String(d || '');
+  }
+  function bookCard(b) {
+    var a = el('a', { class: 'bs-book', href: b.u, target: '_blank', rel: 'noopener noreferrer' }, [
+      el('span', { class: 'bm', text: String(b.x || 'pdf').toUpperCase().slice(0, 4) }),
+      el('h3', { text: b.t })
+    ]);
+    var meta = el('div', { class: 'bm2' });
+    if (b.s) meta.appendChild(el('span', { text: b.s }));
+    if (b.d) meta.appendChild(el('span', { text: fmtD(b.d) }));
+    a.appendChild(meta);
+    return a;
+  }
+
+  function renderBooks(host) {
+    host.innerHTML = '';
+    var q = '', cat = 'all';
+    var page = el('div', { class: 'bs-page', 'data-bs': 'books' });
+    var sub = el('p', { class: 'bs-sub', text: 'كتب تقنية بالعربية، كل كتاب برابط مباشر على تليجرام.' });
+    page.appendChild(el('h1', { text: 'كتب' }));
+    page.appendChild(sub);
+    var input = el('input', { id: 'bs-book-q', type: 'search', placeholder: 'ابحث عن كتاب…', 'aria-label': 'ابحث في الكتب', autocomplete: 'off' });
+    var form = el('form', { class: 'bs-searchbar', role: 'search' }, [input, el('button', { type: 'submit', 'aria-label': 'بحث' }, [lineIcon('search', 18)])]);
+    page.appendChild(form);
+    var chips = el('div', { class: 'bs-chips' });
+    var grid = el('div', { class: 'bs-books' });
+    var empty = el('div', { class: 'bs-empty hidden', text: 'مفيش كتاب مطابق. جرّب كلمة تانية أو قسم مختلف.' });
+    var more = el('details', { class: 'bs-more' });
+    page.appendChild(chips); page.appendChild(grid); page.appendChild(empty); page.appendChild(more);
+    host.appendChild(page);
+
+    function paintChips() {
+      chips.innerHTML = '';
+      var all = el('button', { class: 'bs-chip' + (cat === 'all' ? ' is-active' : ''), type: 'button', text: 'الكل' });
+      all.addEventListener('click', function () { cat = 'all'; paintChips(); paint(); });
+      chips.appendChild(all);
+      (BOOKS.categories || []).forEach(function (c) {
+        var b = el('button', { class: 'bs-chip' + (cat === c.id ? ' is-active' : ''), type: 'button' }, [
+          el('span', { text: c.name }), el('b', { text: String(c.n) })
+        ]);
+        b.addEventListener('click', function () { cat = c.id; paintChips(); paint(); });
+        chips.appendChild(b);
+      });
+    }
+    function paint() {
+      var list = (BOOKS.books || []).filter(function (b) {
+        if (cat !== 'all' && b.c !== cat) return false;
+        return hit(b.t + ' ' + (b.x || ''), q);
+      });
+      grid.innerHTML = '';
+      list.forEach(function (b) { grid.appendChild(bookCard(b)); });
+      empty.classList.toggle('hidden', list.length > 0);
+      sub.textContent = list.length + ' من ' + (BOOKS.books || []).length + ' كتابًا · كل كتاب برابط مباشر على تليجرام.';
+      more.innerHTML = '';
+      if (BOOKS.support && BOOKS.support.length) {
+        more.appendChild(el('summary', { text: 'ملفات مساندة (' + BOOKS.support.length + ') — قوائم كلمات وأدوات، ليست كتبًا' }));
+        var g2 = el('div', { class: 'bs-books' });
+        BOOKS.support.forEach(function (b) { g2.appendChild(bookCard(b)); });
+        more.appendChild(g2);
+      }
+    }
+    input.addEventListener('input', function () { q = input.value; paint(); });
+    form.addEventListener('submit', function (e) { e.preventDefault(); q = input.value; paint(); input.blur(); });
+
+    if (BOOKS) { paintChips(); paint(); return; }
+    grid.appendChild(el('div', { class: 'bs-empty', text: 'بيتم تحميل الكتب…' }));
+    getJson(BOOKS_URLS, function (d) {
+      BOOKS = d || { books: [], categories: [], support: [] };
+      paintChips(); paint();
+    });
+  }
+
+  var HARD = ['credential_attack', 'phishing', 'card_fraud', 'bombing', 'malware_rat', 'dos'];
+  var SOFT = ['account_osint', 'network_attack'];
+  var WARN_HARD = 'تحذير شديد: أداة هجومية، غير مناسبة للمبتدئين. استخدامها على أجهزة أو حسابات لا تملكها أو بدون إذن صريح ممنوع ويعرّضك للمساءلة القانونية. المطوّر وصاحب الموقع غير مسؤولين عن أي ضرر أو سوء استخدام ينتج عن هذه الأداة. استخدامك لها على مسؤوليتك وحدك.';
+  var WARN_SOFT = 'تنبيه: أداة متقدمة لجمع المعلومات أو فحص الشبكات. استخدمها على أهدافك أو بإذن واضح فقط، وصاحب الموقع غير مسؤول عن سوء الاستخدام.';
+  var WARN_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".9" fill="currentColor" stroke="none"/><path d="M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>';
+
+  function warnNode(text, cls) {
+    var n = el('div', { class: 'bs-warn ' + cls, role: 'note' });
+    n.innerHTML = WARN_ICO;
+    n.appendChild(el('span', { text: text }));
+    return n;
+  }
+  function toolNode(t) {
+    var d = document.createElement('details');
+    d.className = 'bs-tool';
+    var sum = document.createElement('summary');
+    var tn = el('span', { class: 'tn' }, [el('b', { text: t.n || 'أداة' })]);
+    if (t.a) tn.appendChild(el('i', { text: ' — ' + t.a }));
+    sum.appendChild(tn);
+    var f = t.f || [];
+    var hard = f.some(function (x) { return HARD.indexOf(x) !== -1; });
+    var soft = f.some(function (x) { return SOFT.indexOf(x) !== -1; });
+    if (hard) sum.appendChild(el('span', { class: 'tdanger', text: 'خطر' }));
+    sum.insertAdjacentHTML('beforeend', '<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
+    d.appendChild(sum);
+    var built = null;
+    d.addEventListener('toggle', function () {
+      if (!d.open || built) return;
+      built = el('div', { class: 'tb' });
+      if (hard) built.appendChild(warnNode(WARN_HARD, 'bs-warn-hard'));
+      else if (soft) built.appendChild(warnNode(WARN_SOFT, 'bs-warn-soft'));
+      if (t.d) built.appendChild(el('p', { class: 'bs-tdesc', text: t.d }));
+      if (t.c && t.c.length) {
+        built.appendChild(el('div', { class: 'bs-cmds-head', text: 'الأوامر' }));
+        t.c.forEach(function (cmd) {
+          var row = el('div', { class: 'bs-cmd' });
+          row.appendChild(el('code', { text: cmd }));
+          var btn = el('button', { class: 'cp', type: 'button', text: 'نسخ', 'aria-label': 'نسخ الأمر' });
+          btn.addEventListener('click', function () { copyCmd(cmd, btn); });
+          row.appendChild(btn);
+          built.appendChild(row);
+        });
+      }
+      var foot = el('div', { class: 'bs-tfoot' });
+      if (t.u) foot.appendChild(el('a', { href: t.u, target: '_blank', rel: 'noopener noreferrer', text: 'فتح المنشور على تليجرام' }));
+      if (t.r) foot.appendChild(el('a', { href: 'https://github.com/' + t.r, target: '_blank', rel: 'noopener noreferrer', text: 'المستودع على GitHub' }));
+      built.appendChild(foot);
+      d.appendChild(built);
+    });
+    return d;
+  }
+
+  function renderTools(host, sec) {
+    host.innerHTML = '';
+    var q = '';
+    var page = el('div', { class: 'bs-page', 'data-bs': 'tools' });
+    page.appendChild(el('h1', { text: 'أدوات' }));
+    var sub = el('p', { class: 'bs-sub', text: 'أوامر جاهزة لأدوات تريمكس وكالي لينكس، كل أمر بزر نسخ.' });
+    page.appendChild(sub);
+
+    var seg = el('div', { class: 'bs-seg', role: 'tablist' });
+    [['termux', 'أدوات تريمكس'], ['kali', 'أدوات كالي لينكس']].forEach(function (p) {
+      var b = el('button', { type: 'button', class: p[0] === sec ? 'is-active' : '', text: p[1] });
+      b.addEventListener('click', function () {
+        if (location.hash === '#/tools/' + p[0]) { return; }
+        location.hash = '#/tools/' + p[0];
+      });
+      seg.appendChild(b);
+    });
+    page.appendChild(seg);
+
+    var note = el('div', { class: 'bs-note', role: 'note' });
+    note.innerHTML = WARN_ICO;
+    note.appendChild(el('span', { text: 'هذه الأدوات للاستخدام التعليمي واختبار أنظمتك أو أنظمة مسموح لك باختبارها فقط. الاستخدام في غير ذلك مسؤوليتك وحدك.' }));
+    page.appendChild(note);
+
+    var input = el('input', { id: 'bs-tool-q', type: 'search', placeholder: 'ابحث باسم الأداة أو الأمر…', 'aria-label': 'ابحث في الأدوات', autocomplete: 'off' });
+    var form = el('form', { class: 'bs-searchbar', role: 'search' }, [input, el('button', { type: 'submit', 'aria-label': 'بحث' }, [lineIcon('search', 18)])]);
+    page.appendChild(form);
+    var list = el('div', { class: 'bs-tools' });
+    var empty = el('div', { class: 'bs-empty hidden', text: 'مفيش أداة مطابقة. جرّب اسم تاني أو كلمة من الوصف.' });
+    var lessons = el('details', { class: 'bs-lessons hidden' });
+    page.appendChild(list); page.appendChild(empty); page.appendChild(lessons);
+    host.appendChild(page);
+
+    function paint() {
+      var data = TOOLS[sec];
+      if (!data) return;
+      var items = (data.tools || []).filter(function (t) { return hit([t.n, t.a, t.d, (t.c || []).join(' '), t.r].join(' '), q); });
+      list.innerHTML = '';
+      items.forEach(function (t) { list.appendChild(toolNode(t)); });
+      empty.classList.toggle('hidden', items.length > 0);
+      lessons.innerHTML = '';
+      var L = data.lessons || [];
+      if (L.length) {
+        lessons.classList.remove('hidden');
+        lessons.appendChild(el('summary', { text: 'دروس وشروحات كالي (' + L.length + ')' }));
+        L.forEach(function (l) {
+          var row = el('div', { class: 'bs-lesson' }, [el('span', { class: 'k', text: l.k || 'درس' })]);
+          row.appendChild(el('a', { href: l.u, target: '_blank', rel: 'noopener noreferrer', text: l.t || 'بدون عنوان' }));
+          if (l.dt) row.appendChild(el('span', { class: 'dt', text: fmtD(l.dt) }));
+          lessons.appendChild(row);
+        });
+      } else lessons.classList.add('hidden');
+    }
+    input.addEventListener('input', function () { q = input.value; paint(); });
+    form.addEventListener('submit', function (e) { e.preventDefault(); q = input.value; paint(); input.blur(); });
+
+    if (TOOLS[sec]) { paint(); return; }
+    list.appendChild(el('div', { class: 'bs-empty', text: 'بيتم تحميل الأدوات…' }));
+    getJson(TOOLS_URLS[sec], function (d) {
+      TOOLS[sec] = d || { tools: [], lessons: [] };
+      paint();
+    });
+  }
+
   /* ---------- tabbar ---------- */
   function tabbar() {
     var bar = document.getElementById('bs-tabbar');
     if (bar) return bar;
     bar = el('nav', { class: 'bs-tabbar', id: 'bs-tabbar', 'aria-label': 'التنقل الرئيسي' }, [
-      el('a', { href: '#/', 'data-tab': 'home' }, [lineIcon('home', 21), el('span', { text: 'الرئيسية' })]),
-      el('a', { href: '#/search', 'data-tab': 'search' }, [lineIcon('search', 21), el('span', { text: 'بحث' })]),
+      el('a', { href: '#/', 'data-tab': 'apps' }, [lineIcon('grid', 21), el('span', { text: 'تطبيقات' })]),
+      el('a', { href: '#/books', 'data-tab': 'books' }, [lineIcon('book', 21), el('span', { text: 'كتب' })]),
+      el('a', { href: '#/tools', 'data-tab': 'tools' }, [lineIcon('wrench', 21), el('span', { text: 'أدوات' })]),
       el('a', { href: '#/about', 'data-tab': 'about' }, [lineIcon('info', 21), el('span', { text: 'عن الموقع' })])
     ]);
     document.body.appendChild(bar);
@@ -626,9 +998,9 @@
   }
   function paintTabs(seg) {
     var bar = tabbar();
-    var active = (seg[0] === 'search') ? 'search' : (seg[0] === 'about' ? 'about' : 'home');
+    var key = seg[0] === 'books' ? 'books' : (seg[0] === 'tools' ? 'tools' : (seg[0] === 'about' ? 'about' : 'apps'));
     Array.prototype.forEach.call(bar.querySelectorAll('a'), function (a) {
-      a.classList.toggle('is-active', a.getAttribute('data-tab') === active);
+      a.classList.toggle('is-active', a.getAttribute('data-tab') === key);
     });
   }
 
@@ -660,10 +1032,14 @@
     paintTabs(seg);
     var view = document.getElementById('view');
     if (!view) return;
-    if (seg[0] === 'search') {
-      if (!view.querySelector('[data-bs="search"]')) renderSearch(view);
+    if (seg[0] === 'books') {
+      if (!view.querySelector('[data-bs="books"]')) renderBooks(view);
+    } else if (seg[0] === 'tools') {
+      if (!view.querySelector('[data-bs="tools"]')) renderTools(view, seg[1] === 'kali' ? 'kali' : 'termux');
     } else if (seg[0] === 'about') {
       if (!view.querySelector('[data-bs="about"]')) renderAbout(view);
+    } else if (seg[0] === 'search') {
+      if (!view.querySelector('[data-bs="search"]')) renderSearch(view);
     } else {
       tidy();
     }
