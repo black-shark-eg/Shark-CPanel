@@ -230,15 +230,32 @@
     '.bs-modal-primary{background:var(--grad-accent);color:#fff;border-color:#111;box-shadow:0 8px 20px rgba(3,162,247,.3)}',
     '.bs-modal-ghost{background:#E5484D;border-color:#111;color:#fff;box-shadow:0 8px 20px rgba(229,72,77,.28)}',
     'body.bs-locked{overflow:hidden}',
-    '.bs-modal.bs-terms{max-height:86vh;padding:0;display:flex;flex-direction:column;overflow:hidden}',
-    '.bs-terms-head{padding:16px 16px 10px;border-bottom:1px solid var(--line);flex:0 0 auto}',
-    '.bs-terms-head h3{margin:0 0 6px}',
-    '.bs-terms-intro{margin:0;font-size:12.5px;line-height:1.85;color:var(--body);text-align:start}',
-    '.bs-terms-body{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 16px 2px}',
-    '.bs-terms-body h4{margin:0 0 8px;font-size:13.5px;font-weight:800;color:var(--accent)}',
-    '.bs-terms-body p{margin:0 0 10px;font-size:12.5px;line-height:1.95;color:var(--body);text-align:start}',
-    '.bs-terms-actions{flex:0 0 auto;display:flex;gap:10px;padding:12px 16px 14px;border-top:1px solid var(--line);background:#fff}',
-    '.bs-terms-actions button{flex:1;display:flex;align-items:center;justify-content:center;height:46px;border-radius:14px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;border:1.5px solid #111}',
+    '.bs-gate{position:fixed;inset:0;z-index:400;width:100vw;height:100vh;height:100dvh;background:var(--paper);display:none;flex-direction:column}',
+    '.bs-gate.is-open{display:flex}',
+    '.bs-gate-head{flex:0 0 auto;padding:16px 16px 12px;background:#fff;border-bottom:1px solid var(--line)}',
+    '.bs-gate-head h3{margin:0 0 6px;font-size:17px;font-weight:800;color:var(--ink);text-align:center}',
+    '.bs-gate-intro{margin:0;font-size:12.5px;line-height:1.85;color:var(--body);text-align:start}',
+    '.bs-gate-body{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 8px}',
+    '.bs-gate-body h4{margin:0 0 8px;font-size:13.5px;font-weight:800;color:var(--accent)}',
+    '.bs-gate-body p{margin:0 0 10px;font-size:12.5px;line-height:1.95;color:var(--body);text-align:start}',
+    '.bs-gate-foot{flex:0 0 auto;background:#fff;border-top:1px solid var(--line);padding:12px 14px 16px;display:flex;flex-direction:column;gap:10px}',
+    '.bs-robot{display:flex;align-items:center;gap:10px;width:100%;max-width:304px;margin:0 auto;border:1px solid #d3d3d3;border-radius:4px;background:#f9f9f9;padding:9px 11px}',
+    '.bs-robot-box{width:26px;height:26px;border:2px solid #c1c1c1;border-radius:2px;background:#fff;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}',
+    '.bs-robot-box.is-busy{border-color:#d3d3d3}',
+    '.bs-robot-box.is-done{border-color:#f9f9f9;background:#fff}',
+    '.bs-robot-spin{width:18px;height:18px;border:2.5px solid #d9d9d9;border-top-color:#4285f4;border-radius:50%;animation:bs-spin .7s linear infinite}',
+    '@keyframes bs-spin{to{transform:rotate(360deg)}}',
+    '.bs-robot-tick{width:22px;height:22px;color:#1e9e4a}',
+    '.bs-robot-label{flex:1;font-size:14px;color:#222}',
+    '.bs-robot-brand{font-size:9px;line-height:1.25;color:#9aa0a6;text-align:center}',
+    '.bs-agree{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.6;color:var(--body);cursor:pointer;padding:0 2px}',
+    '.bs-agree input{width:18px;height:18px;margin:1px 0 0;flex:0 0 auto;accent-color:var(--accent);cursor:pointer}',
+    '.bs-gate-msg{min-height:15px;font-size:12px;font-weight:700;color:#E5484D;text-align:center}',
+    '.bs-gate-actions{display:flex;gap:10px}',
+    '.bs-gate-actions button{flex:1;display:flex;align-items:center;justify-content:center;height:46px;border-radius:14px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;border:1.5px solid #111}',
+    '.bs-gate-go{background:var(--grad-accent);color:#fff;box-shadow:0 8px 20px rgba(3,162,247,.3)}',
+    '.bs-gate-go[aria-disabled="true"]{opacity:.55;box-shadow:none;cursor:not-allowed}',
+    '.bs-gate-cancel{background:#E5484D;color:#fff;box-shadow:0 8px 20px rgba(229,72,77,.28)}',
     'html,body{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;-webkit-touch-callout:none}',
     'input,textarea,select,option,[contenteditable="true"]{-webkit-user-select:text;-moz-user-select:text;-ms-user-select:text;user-select:text}',
     'img{-webkit-user-drag:none;user-drag:none}',
@@ -454,7 +471,7 @@
     if (t) { e.preventDefault(); openSupport(); }
   });
 
-  /* ---------- first-visit terms gate ---------- */
+  /* ---------- first-visit terms gate (full screen) ---------- */
   var TERMS_KEY = 'bs-terms-v1';
   var TERMS_INTRO = 'يرجى قراءة الشروط والأحكام والموافقة عليها قبل المتابعة.';
   var TERMS_BODY = [
@@ -465,40 +482,85 @@
     'لا تتحمل BLACK SHARK مسؤولية سوء استخدام التطبيقات أو الأضرار الناتجة عن استخدامها خارج نطاقها المشروع، ويظل المستخدم مسؤولاً عن تصرفاته وطريقة استخدامه للموارد المتاحة.'
   ];
   var TERMS_ACK = 'أقر بأنني قرأت الشروط والأحكام وفهمتها وأوافق على الالتزام بها.';
-  function termsModal() {
-    var bd = document.getElementById('bs-terms-modal');
-    if (bd) return bd;
-    var head = el('div', { class: 'bs-terms-head' }, [
-      el('h3', { id: 'bs-terms-title', text: 'الشروط والأحكام' }),
-      el('p', { class: 'bs-terms-intro', text: TERMS_INTRO })
+  var robotOk = false, agreeOk = false;
+
+  function tickSvg() {
+    return '<svg class="bs-robot-tick" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#1e9e4a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M4 12.5l5.2 5.2L20 6.8"/></svg>';
+  }
+  function gateEl() {
+    var g = document.getElementById('bs-gate');
+    if (g) return g;
+    var head = el('div', { class: 'bs-gate-head' }, [
+      el('h3', { id: 'bs-gate-title', text: 'الشروط والأحكام' }),
+      el('p', { class: 'bs-gate-intro', text: TERMS_INTRO })
     ]);
-    var body = el('div', { class: 'bs-terms-body', id: 'bs-terms-body' }, [
+    var body = el('div', { class: 'bs-gate-body', id: 'bs-gate-body' }, [
       el('h4', { text: 'شروط استخدام المنصة' })
     ]);
     TERMS_BODY.forEach(function (t) { body.appendChild(el('p', { text: t })); });
     body.appendChild(el('h4', { text: 'الإقرار والموافقة', style: 'margin-top:14px' }));
     body.appendChild(el('p', { text: TERMS_ACK }));
-    var accept = el('button', { class: 'bs-modal-primary', type: 'button', id: 'bs-terms-accept', text: 'أوافق وأتابع' });
-    var cancel = el('button', { class: 'bs-modal-ghost', type: 'button', id: 'bs-terms-cancel', text: 'إلغاء' });
-    var card = el('div', { class: 'bs-modal bs-terms', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'bs-terms-title' }, [
-      head, body, el('div', { class: 'bs-terms-actions' }, [accept, cancel])
+
+    var box = el('div', { class: 'bs-robot-box', id: 'bs-robot-box', role: 'checkbox', 'aria-checked': 'false', tabindex: '0' });
+    var robot = el('div', { class: 'bs-robot' }, [
+      box,
+      el('span', { class: 'bs-robot-label', text: 'أنا لست روبوت' }),
+      el('span', { class: 'bs-robot-brand' }, [
+        el('span', { text: 'reCAPTCHA' }),
+        el('br'),
+        el('span', { text: 'الخصوصية - الشروط' })
+      ])
     ]);
-    bd = el('div', { class: 'bs-modal-backdrop', id: 'bs-terms-modal' }, [card]);
-    accept.addEventListener('click', acceptTerms);
+
+    var cb = el('input', { type: 'checkbox', id: 'bs-agree-box' });
+    var agree = el('label', { class: 'bs-agree', for: 'bs-agree-box' }, [cb, el('span', { text: 'أوافق على الشروط والأحكام' })]);
+    var msg = el('div', { class: 'bs-gate-msg', id: 'bs-gate-msg' });
+    var go = el('button', { class: 'bs-gate-go', type: 'button', id: 'bs-gate-go', 'aria-disabled': 'true', text: 'أوافق وأتابع' });
+    var cancel = el('button', { class: 'bs-gate-cancel', type: 'button', id: 'bs-gate-cancel', text: 'إلغاء' });
+    var foot = el('div', { class: 'bs-gate-foot' }, [robot, agree, msg, el('div', { class: 'bs-gate-actions' }, [go, cancel])]);
+
+    g = el('div', { class: 'bs-gate', id: 'bs-gate', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'bs-gate-title' }, [head, body, foot]);
+    document.body.appendChild(g);
+
+    function refresh() {
+      go.setAttribute('aria-disabled', (robotOk && agreeOk) ? 'false' : 'true');
+    }
+    box.addEventListener('click', function () {
+      if (robotOk || box.classList.contains('is-busy')) return;
+      box.classList.add('is-busy');
+      box.innerHTML = '<span class="bs-robot-spin"></span>';
+      setTimeout(function () {
+        box.classList.remove('is-busy');
+        box.classList.add('is-done');
+        box.innerHTML = tickSvg();
+        box.setAttribute('aria-checked', 'true');
+        robotOk = true;
+        refresh();
+        if (!agreeOk) msg.textContent = '';
+      }, 750);
+    });
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); box.click(); }
+    });
+    cb.addEventListener('change', function () { agreeOk = !!cb.checked; if (agreeOk) msg.textContent = ''; refresh(); });
+    go.addEventListener('click', function () {
+      if (!robotOk) { msg.textContent = 'أكمل التحقق «أنا لست روبوت» أولاً.'; return; }
+      if (!agreeOk) { msg.textContent = 'يجب أن توافق على الشروط والأحكام أولاً.'; return; }
+      acceptGate();
+    });
     cancel.addEventListener('click', leaveSite);
-    document.body.appendChild(bd);
-    return bd;
+    refresh();
+    return g;
   }
-  function openTerms() {
-    var bd = termsModal();
-    bd.classList.add('is-open');
+  function openGate() {
+    var g = gateEl();
+    g.classList.add('is-open');
     document.body.classList.add('bs-locked');
-    setTimeout(function () { try { document.getElementById('bs-terms-accept').focus({ preventScroll: true }); } catch (e) {} }, 40);
   }
-  function acceptTerms() {
+  function acceptGate() {
     try { localStorage.setItem(TERMS_KEY, '1'); } catch (e) {}
-    var bd = document.getElementById('bs-terms-modal');
-    if (bd) bd.classList.remove('is-open');
+    var g = document.getElementById('bs-gate');
+    if (g) g.classList.remove('is-open');
     document.body.classList.remove('bs-locked');
   }
   function leaveSite() {
@@ -510,11 +572,10 @@
   }
   var termsSeen = false;
   try { termsSeen = localStorage.getItem(TERMS_KEY) === '1'; } catch (e) { termsSeen = false; }
-  (function maybeTerms() {
+  (function maybeGate() {
     if (termsSeen) return;
-    if (!document.body) { setTimeout(maybeTerms, 100); return; }
-    if (document.getElementById('bs-terms-modal')) { openTerms(); return; }
-    openTerms();
+    if (!document.body) { setTimeout(maybeGate, 100); return; }
+    openGate();
   })();
 
   /* ---------- copy protection ---------- */
