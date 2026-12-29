@@ -31,6 +31,9 @@ button:disabled{opacity:.55}
 .tabs{display:flex;gap:8px;margin-bottom:12px}
 .tabs button{flex:1;background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:600}
 .tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tabs{flex-wrap:wrap}
+.tabs button{flex:1 1 30%;min-width:104px}
+.row .rowicon{width:44px;height:44px;border-radius:11px;background:#eef4ff;color:var(--blue);display:grid;place-items:center;font-size:11px;font-weight:700;flex:0 0 auto}
 .row{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:8px;cursor:pointer}
 .row img{width:44px;height:44px;border-radius:11px;object-fit:cover;background:#f1f5fb}
 .row .t{flex:1;min-width:0}
@@ -73,6 +76,10 @@ button:disabled{opacity:.55}
     <nav class="tabs" id="tabs" hidden>
       <button data-tab="apps" class="on">التطبيقات</button>
       <button data-tab="upload">رفع تطبيق</button>
+      <button data-tab="books">الكتب</button>
+      <button data-tab="bookNew">إضافة كتاب</button>
+      <button data-tab="tools">الأدوات</button>
+      <button data-tab="toolNew">إضافة أداة</button>
     </nav>
 
     <section id="tabApps" hidden>
@@ -128,6 +135,92 @@ button:disabled{opacity:.55}
         <button class="ghost" id="uAddLink">+ إضافة رابط</button>
         <div class="actions"><button id="uSave">نشر التطبيق</button></div>
         <div class="hint" id="uState"></div>
+      </div>
+    </section>
+
+    <section id="tabBooks" hidden>
+      <input id="bSearch" type="search" placeholder="ابحث في الكتب…">
+      <div class="hint" id="bCount"></div>
+      <div id="bList" style="margin-top:10px"></div>
+    </section>
+
+    <section id="tabBookEdit" hidden>
+      <div class="card">
+        <b id="beTitle">تعديل كتاب</b>
+        <label>عنوان الكتاب</label><input id="beT">
+        <label>القسم</label><select id="beCat"></select>
+        <label>قسم جديد (اختياري)</label><input id="beNewCat" placeholder="اكتب اسم قسم جديد لو مش موجود">
+        <label>الحجم (اختياري)</label><input id="beS" placeholder="مثال: 12.4 MB">
+        <label>التاريخ (اختياري)</label><input id="beD" type="date">
+        <label>النوع</label>
+        <select id="beX"><option value="pdf">PDF</option><option value="zip">ZIP</option><option value="apk">APK</option><option value="epub">EPUB</option><option value="docx">DOCX</option><option value="other">آخر</option></select>
+        <label>رابط الكتاب</label><input id="beU" placeholder="https://…" inputMode="url">
+        <div class="actions">
+          <button id="beSave">حفظ التعديلات</button>
+          <button class="ghost" id="beCancel">رجوع</button>
+          <button class="danger" id="beDelete">حذف الكتاب</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tabBookNew" hidden>
+      <div class="card">
+        <b>كتاب جديد</b>
+        <label>عنوان الكتاب</label><input id="bnT">
+        <label>القسم</label><select id="bnCat"></select>
+        <label>قسم جديد (اختياري)</label><input id="bnNewCat">
+        <label>الحجم (اختياري)</label><input id="bnS" placeholder="مثال: 12.4 MB">
+        <label>التاريخ (اختياري)</label><input id="bnD" type="date">
+        <label>النوع</label>
+        <select id="bnX"><option value="pdf">PDF</option><option value="zip">ZIP</option><option value="apk">APK</option><option value="epub">EPUB</option><option value="docx">DOCX</option><option value="other">آخر</option></select>
+        <label>رابط الكتاب</label><input id="bnU" placeholder="https://…" inputMode="url">
+        <div class="actions"><button id="bnSave">نشر الكتاب</button></div>
+        <div class="hint" id="bnState"></div>
+      </div>
+    </section>
+
+    <section id="tabTools" hidden>
+      <div class="tabs" id="toolSeg">
+        <button data-sec="termux" class="on">أدوات تريمكس</button>
+        <button data-sec="kali">أدوات كالي لينكس</button>
+      </div>
+      <input id="tSearch" type="search" placeholder="ابحث باسم الأداة…">
+      <div class="hint" id="tCount"></div>
+      <div id="tList" style="margin-top:10px"></div>
+    </section>
+
+    <section id="tabToolEdit" hidden>
+      <div class="card">
+        <b id="teTitle">تعديل أداة</b>
+        <label>القسم</label>
+        <select id="teSec"><option value="termux">تريمكس</option><option value="kali">كالي لينكس</option></select>
+        <label>اسم الأداة</label><input id="teN">
+        <label>الوصف</label><textarea id="teDesc"></textarea>
+        <label>مستوى الخطر</label>
+        <select id="teRisk"><option value="none">عادي — من غير تحذير</option><option value="soft">تنبيه — أداة متقدمة</option><option value="hard">خطر — تحذير أحمر</option></select>
+        <label>الأوامر — كل أمر في سطر</label><textarea id="teCmds" style="min-height:160px"></textarea>
+        <label>رابط المصدر (اختياري)</label><input id="teU" placeholder="https://…" inputMode="url">
+        <div class="actions">
+          <button id="teSave">حفظ التعديلات</button>
+          <button class="ghost" id="teCancel">رجوع</button>
+          <button class="danger" id="teDelete">حذف الأداة</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tabToolNew" hidden>
+      <div class="card">
+        <b>أداة جديدة</b>
+        <label>القسم</label>
+        <select id="tnSec"><option value="termux">تريمكس</option><option value="kali">كالي لينكس</option></select>
+        <label>اسم الأداة</label><input id="tnN">
+        <label>الوصف</label><textarea id="tnDesc"></textarea>
+        <label>مستوى الخطر</label>
+        <select id="tnRisk"><option value="none">عادي — من غير تحذير</option><option value="soft">تنبيه — أداة متقدمة</option><option value="hard">خطر — تحذير أحمر</option></select>
+        <label>الأوامر — كل أمر في سطر</label><textarea id="tnCmds" style="min-height:160px"></textarea>
+        <label>رابط المصدر (اختياري)</label><input id="tnU" placeholder="https://…" inputMode="url">
+        <div class="actions"><button id="tnSave">نشر الأداة</button></div>
+        <div class="hint" id="tnState"></div>
       </div>
     </section>
 
@@ -305,12 +398,13 @@ button:disabled{opacity:.55}
     show('edit');
   }
   function show(tab){
-    $('tabApps').hidden = tab!=='apps';
-    $('tabEdit').hidden = tab!=='edit';
-    $('tabUpload').hidden = tab!=='upload';
+    ['tabApps','tabEdit','tabUpload','tabBooks','tabBookEdit','tabBookNew','tabTools','tabToolEdit','tabToolNew'].forEach(function(id){$(id).hidden=true});
+    var map={apps:'tabApps',edit:'tabEdit',upload:'tabUpload',books:'tabBooks',bookEdit:'tabBookEdit',bookNew:'tabBookNew',tools:'tabTools',toolEdit:'tabToolEdit',toolNew:'tabToolNew'};
+    $(map[tab]||'tabApps').hidden=false;
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){
       var t=b.getAttribute('data-tab');
-      b.className=(t===tab||(tab==='edit'&&t==='apps'))?'on':'';
+      var on=(t===tab)||(tab==='edit'&&t==='apps')||(tab==='bookEdit'&&t==='books')||(tab==='bookNew'&&t==='books')||(tab==='toolEdit'&&t==='tools')||(tab==='toolNew'&&t==='tools');
+      b.className=on?'on':'';
     });
   }
   function saveEdit(){
@@ -376,9 +470,270 @@ button:disabled{opacity:.55}
     }).catch(function(e){toast('فشل: '+e.message);$('uState').textContent=''})
       .then(function(){btn.disabled=false});
   }
+  /* ---------- books ---------- */
+  var books=null, booksSha=null, editingBook=null;
+  function loadBooks(){
+    if(books) return Promise.resolve(books);
+    return api('books.json?ref='+BRANCH).then(function(j){
+      booksSha=j.sha; books=JSON.parse(decode(j.content));
+      books.books=books.books||[]; books.categories=books.categories||[];
+      return books;
+    });
+  }
+  function commitBooks(msg){
+    books.total=(books.books||[]).length;
+    return api('books.json',{method:'PUT',body:JSON.stringify({message:msg,content:encode(JSON.stringify(books)),sha:booksSha,branch:BRANCH})})
+      .then(function(j){booksSha=j.content.sha;return j});
+  }
+  function bookCatName(id){
+    var c=(books.categories||[]).filter(function(x){return x.id===id})[0];
+    return c?c.name:id;
+  }
+  function fillBookCats(sel,val){
+    sel.innerHTML='';
+    (books.categories||[]).forEach(function(c){
+      var o=document.createElement('option');o.value=c.id;o.textContent=c.name+(c.n?' ('+c.n+')':'');sel.appendChild(o);
+    });
+    if(val) sel.value=val;
+  }
+  function bookSlug(s){
+    var b=String(s||'').trim().toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g,'-').replace(/^-+|-+$/g,'');
+    return b||'cat';
+  }
+  function renderBooks(){
+    var q=($('bSearch').value||'').trim().toLowerCase();
+    var host=$('bList'); host.innerHTML='';
+    var all=(books.books||[]).slice().reverse();
+    var shown=0;
+    all.forEach(function(b){
+      var t=String(b.t||'');
+      if(q && (t+' '+(b.x||'')).toLowerCase().indexOf(q)===-1) return;
+      shown++;
+      var row=document.createElement('div');row.className='row';
+      var ic=document.createElement('div');ic.className='rowicon';ic.textContent=String(b.x||'pdf').toUpperCase().slice(0,4);
+      var tt=document.createElement('div');tt.className='t';
+      var bb=document.createElement('b');bb.textContent=t||'بدون عنوان';
+      var sp=document.createElement('span');
+      sp.textContent=bookCatName(b.c)+(b.s?' · '+b.s:'')+(b.src==='panel'?' · مضاف من اللوحة':'');
+      tt.appendChild(bb);tt.appendChild(sp);
+      row.appendChild(ic);row.appendChild(tt);
+      row.onclick=function(){openBookEdit(b)};
+      host.appendChild(row);
+    });
+    $('bCount').textContent=(books.books||[]).length+' كتاب · ظاهر '+shown;
+    if(!shown){var e=document.createElement('div');e.className='empty';e.textContent='مفيش نتايج';host.appendChild(e)}
+  }
+  function openBookEdit(b){
+    editingBook=b;
+    $('beTitle').textContent='تعديل: '+(b.t||'');
+    $('beT').value=b.t||'';
+    fillBookCats($('beCat'),b.c);
+    $('beNewCat').value='';
+    $('beS').value=b.s||'';
+    $('beD').value=b.d||'';
+    $('beX').value=String(b.x||'pdf');
+    if(!$('beX').value) $('beX').value='other';
+    $('beU').value=b.u||'';
+    show('bookEdit');
+  }
+  function readBookForm(p){
+    var t=$(p+'T').value.trim();
+    if(!t){toast('اكتب عنوان الكتاب');return null}
+    var u=$(p+'U').value.trim();
+    if(!u){toast('ضيف رابط الكتاب');return null}
+    var cat=$(p+'Cat').value, newCat=($(p+'NewCat').value||'').trim();
+    if(newCat){
+      var id=bookSlug(newCat);
+      if(!(books.categories||[]).some(function(c){return c.id===id})) books.categories.push({id:id,name:newCat});
+      cat=id;
+    }
+    return {t:t,u:u,c:cat,s:$(p+'S').value.trim(),d:$(p+'D').value||'',x:$(p+'X').value||'pdf'};
+  }
+  function saveBookEdit(){
+    var v=readBookForm('be'); if(!v) return;
+    var btn=$('beSave');btn.disabled=true;btn.textContent='بيحفظ…';
+    var keys=['t','u','c','s','d','x'], prev={};
+    keys.forEach(function(k){prev[k]=editingBook[k]});
+    keys.forEach(function(k){editingBook[k]=v[k]});
+    editingBook.src='panel';
+    commitBooks('update book '+v.t).then(function(){toast('اتحفظ');renderBooks();show('books')})
+      .catch(function(e){
+        keys.forEach(function(k){if(prev[k]===undefined)delete editingBook[k];else editingBook[k]=prev[k]});
+        toast('فشل: '+e.message);
+      })
+      .then(function(){btn.disabled=false;btn.textContent='حفظ التعديلات'});
+  }
+  function deleteBook(){
+    if(!confirm('تحذف «'+(editingBook.t||'')+'» من الكتب؟')) return;
+    var arr=books.books, i=arr.indexOf(editingBook);
+    if(i<0) return;
+    var removed=arr.splice(i,1)[0];
+    commitBooks('delete book '+(removed.t||'')).then(function(){toast('اتحذف');renderBooks();show('books')})
+      .catch(function(e){arr.splice(i,0,removed);toast('فشل الحذف: '+e.message)});
+  }
+  function saveBookNew(){
+    var v=readBookForm('bn'); if(!v) return;
+    var btn=$('bnSave');btn.disabled=true;$('bnState').textContent='بيترفع…';
+    var item={id:'p'+Date.now(),t:v.t,s:v.s,d:v.d,c:v.c,x:v.x,u:v.u,src:'panel'};
+    books.books.push(item);
+    commitBooks('add book '+v.t).then(function(){
+      toast('اتنشر');
+      ['bnT','bnS','bnD','bnU','bnNewCat'].forEach(function(k){$(k).value=''});
+      $('bnState').textContent='';
+      fillBookCats($('bnCat'));
+      renderBooks(); show('books');
+    }).catch(function(e){
+      var i=books.books.indexOf(item); if(i>=0) books.books.splice(i,1);
+      toast('فشل: '+e.message);$('bnState').textContent='';
+    }).then(function(){btn.disabled=false});
+  }
+
+  /* ---------- tools ---------- */
+  var TOOLDATA={termux:null,kali:null}, TOOLSHA={termux:null,kali:null};
+  var toolSec='termux', editingTool=null, editingToolSec=null;
+  function loadTools(sec){
+    if(TOOLDATA[sec]) return Promise.resolve(TOOLDATA[sec]);
+    return api('tools-'+sec+'.json?ref='+BRANCH).then(function(j){
+      TOOLSHA[sec]=j.sha;
+      var d=JSON.parse(decode(j.content));
+      d.tools=d.tools||[];
+      TOOLDATA[sec]=d;
+      return d;
+    });
+  }
+  function commitTools(sec,msg){
+    var d=TOOLDATA[sec];
+    d.total=(d.tools||[]).length;
+    return api('tools-'+sec+'.json',{method:'PUT',body:JSON.stringify({message:msg,content:encode(JSON.stringify(d)),sha:TOOLSHA[sec],branch:BRANCH})})
+      .then(function(j){TOOLSHA[sec]=j.content.sha;return j});
+  }
+  var HARD_F=['credential_attack','phishing','card_fraud','bombing','malware_rat','dos'];
+  var SOFT_F=['account_osint','network_attack'];
+  function toolRisk(t){
+    var f=t.f||[];
+    if(f.some(function(x){return HARD_F.indexOf(x)!==-1})) return 'hard';
+    if(f.some(function(x){return SOFT_F.indexOf(x)!==-1})) return 'soft';
+    return 'none';
+  }
+  function riskFlags(r){
+    if(r==='hard') return ['credential_attack'];
+    if(r==='soft') return ['network_attack'];
+    return [];
+  }
+  function renderTools(){
+    var q=($('tSearch').value||'').trim().toLowerCase();
+    var host=$('tList'); host.innerHTML='';
+    var d=TOOLDATA[toolSec]||{tools:[]};
+    var shown=0;
+    (d.tools||[]).forEach(function(t){
+      var n=String(t.n||'');
+      if(q && n.toLowerCase().indexOf(q)===-1) return;
+      shown++;
+      var row=document.createElement('div');row.className='row';
+      var tt=document.createElement('div');tt.className='t';
+      var bb=document.createElement('b');bb.textContent=n||'أداة';
+      var sp=document.createElement('span');
+      sp.textContent=(t.c&&t.c.length?t.c.length+' أمر':'من غير أوامر')+(toolRisk(t)==='hard'?' · خطر':(toolRisk(t)==='soft'?' · تنبيه':''))+(t.src==='panel'?' · مضاف من اللوحة':'');
+      tt.appendChild(bb);tt.appendChild(sp);
+      row.appendChild(tt);
+      row.onclick=function(){openToolEdit(t,toolSec)};
+      host.appendChild(row);
+    });
+    $('tCount').textContent=(d.tools||[]).length+' أداة في '+(toolSec==='termux'?'تريمكس':'كالي لينكس')+' · ظاهر '+shown;
+    if(!shown){var e=document.createElement('div');e.className='empty';e.textContent='مفيش نتايج';host.appendChild(e)}
+  }
+  function openToolEdit(t,sec){
+    editingTool=t; editingToolSec=sec;
+    $('teTitle').textContent='تعديل: '+(t.n||'');
+    $('teSec').value=sec;
+    $('teN').value=t.n||'';
+    $('teDesc').value=t.ds||t.a||'';
+    $('teRisk').value=toolRisk(t);
+    $('teCmds').value=(t.c||[]).join('\n');
+    $('teU').value=t.u||'';
+    show('toolEdit');
+  }
+  function readToolForm(p){
+    var n=$(p+'N').value.trim();
+    if(!n){toast('اكتب اسم الأداة');return null}
+    var cmds=($(p+'Cmds').value||'').split('\n').map(function(s){return s.trim()}).filter(function(s){return s});
+    return {n:n,ds:$(p+'Desc').value.trim(),f:riskFlags($(p+'Risk').value),c:cmds,u:$(p+'U').value.trim(),sec:$(p+'Sec').value};
+  }
+  function saveToolEdit(){
+    var v=readToolForm('te'); if(!v) return;
+    var btn=$('teSave');btn.disabled=true;btn.textContent='بيحفظ…';
+    var dest=v.sec, src=editingToolSec;
+    loadTools(dest).then(function(){
+      if(dest===src){
+        editingTool.n=v.n; editingTool.ds=v.ds; editingTool.f=v.f; editingTool.c=v.c;
+        if(v.u) editingTool.u=v.u;
+        editingTool.src='panel';
+        return commitTools(src,'update tool '+v.n);
+      }
+      var from=TOOLDATA[src], to=TOOLDATA[dest];
+      var i=from.tools.indexOf(editingTool);
+      if(i>=0) from.tools.splice(i,1);
+      var moved={n:v.n,a:editingTool.a||'',d:editingTool.d||'',ds:v.ds,f:v.f,c:v.c,src:'panel'};
+      if(v.u||editingTool.u) moved.u=v.u||editingTool.u;
+      to.tools.push(moved);
+      return commitTools(src,'move tool out of '+src).then(function(){return commitTools(dest,'move tool into '+dest)});
+    }).then(function(){
+      toast('اتحفظ');
+      toolSec=dest; renderTools(); show('tools');
+    }).catch(function(e){toast('فشل: '+e.message)})
+      .then(function(){btn.disabled=false;btn.textContent='حفظ التعديلات'});
+  }
+  function deleteTool(){
+    if(!confirm('تحذف أداة «'+(editingTool.n||'')+'»؟')) return;
+    var arr=TOOLDATA[editingToolSec].tools, i=arr.indexOf(editingTool);
+    if(i<0) return;
+    var removed=arr.splice(i,1)[0];
+    commitTools(editingToolSec,'delete tool '+(removed.n||'')).then(function(){toast('اتحذفت');renderTools();show('tools')})
+      .catch(function(e){arr.splice(i,0,removed);toast('فشل الحذف: '+e.message)});
+  }
+  function saveToolNew(){
+    var v=readToolForm('tn'); if(!v) return;
+    var btn=$('tnSave');btn.disabled=true;$('tnState').textContent='بيترفع…';
+    var item={n:v.n,a:'',d:'',ds:v.ds,f:v.f,c:v.c,src:'panel'};
+    if(v.u) item.u=v.u;
+    loadTools(v.sec).then(function(){
+      TOOLDATA[v.sec].tools.push(item);
+      return commitTools(v.sec,'add tool '+v.n);
+    }).then(function(){
+      toast('اتنشر');
+      ['tnN','tnDesc','tnCmds','tnU'].forEach(function(k){$(k).value=''});
+      $('tnState').textContent='';
+      toolSec=v.sec; renderTools(); show('tools');
+    }).catch(function(e){
+      var arr=TOOLDATA[v.sec] && TOOLDATA[v.sec].tools;
+      if(arr){var i=arr.indexOf(item); if(i>=0) arr.splice(i,1)}
+      toast('فشل: '+e.message);$('tnState').textContent='';
+    }).then(function(){btn.disabled=false});
+  }
+
+  function openTab(t){
+    if(t==='books'){
+      loadBooks().then(function(){fillBookCats($('bnCat'));renderBooks();show('books')})
+        .catch(function(e){toast('فشل تحميل الكتب: '+e.message)});
+      return;
+    }
+    if(t==='bookNew'){
+      loadBooks().then(function(){fillBookCats($('bnCat'));show('bookNew')})
+        .catch(function(e){toast('فشل تحميل الكتب: '+e.message)});
+      return;
+    }
+    if(t==='tools'){
+      loadTools(toolSec).then(function(){renderTools();show('tools')})
+        .catch(function(e){toast('فشل تحميل الأدوات: '+e.message)});
+      return;
+    }
+    if(t==='toolNew'){ $('tnSec').value=toolSec; show('toolNew'); return; }
+    show(t);
+  }
+
   function showTokenScreen(){
     $('authCard').hidden=false; $('tabs').hidden=true;
-    $('tabApps').hidden=true; $('tabEdit').hidden=true; $('tabUpload').hidden=true;
+    ['tabApps','tabEdit','tabUpload','tabBooks','tabBookEdit','tabBookNew','tabTools','tabToolEdit','tabToolNew'].forEach(function(id){$(id).hidden=true});
     $('dot').className='dot'; $('whoTxt').textContent='مش متصل';
     $('logout').hidden=true;
   }
@@ -412,8 +767,25 @@ button:disabled{opacity:.55}
     toast('اتمسح التوكن');
   };
   Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){
-    b.onclick=function(){show(b.getAttribute('data-tab'))};
+    b.onclick=function(){openTab(b.getAttribute('data-tab'))};
   });
+  Array.prototype.forEach.call(document.querySelectorAll('#toolSeg button'),function(b){
+    b.onclick=function(){
+      toolSec=b.getAttribute('data-sec');
+      Array.prototype.forEach.call(document.querySelectorAll('#toolSeg button'),function(x){x.className=(x===b)?'on':''});
+      loadTools(toolSec).then(renderTools).catch(function(e){toast('فشل تحميل الأدوات: '+e.message)});
+    };
+  });
+  $('bSearch').oninput=function(){if(books)renderBooks()};
+  $('tSearch').oninput=function(){if(TOOLDATA[toolSec])renderTools()};
+  $('beSave').onclick=saveBookEdit;
+  $('beCancel').onclick=function(){show('books')};
+  $('beDelete').onclick=deleteBook;
+  $('bnSave').onclick=saveBookNew;
+  $('teSave').onclick=saveToolEdit;
+  $('teCancel').onclick=function(){show('tools')};
+  $('teDelete').onclick=deleteTool;
+  $('tnSave').onclick=saveToolNew;
   $('search').oninput=renderList;
   $('eSave').onclick=saveEdit;
   $('eCancel').onclick=function(){show('apps')};
