@@ -268,17 +268,17 @@
     'html,body{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;-webkit-touch-callout:none}',
     'input,textarea,select,option,[contenteditable="true"]{-webkit-user-select:text;-moz-user-select:text;-ms-user-select:text;user-select:text}',
     'img{-webkit-user-drag:none;user-drag:none}',
-    '.bs-slide{width:100%;max-width:304px;margin:0 auto;border:1px solid #d7dee8;border-radius:14px;background:#f9f9f9;padding:11px 11px 10px}',
-    '.bs-slide-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}',
-    '.bs-slide-label{font-size:12.5px;font-weight:800;color:#222}',
-    '.bs-slide-hint{font-size:10.5px;font-weight:700;color:#8b8b8b}',
-    '.bs-slide-track{position:relative;height:56px;border-radius:11px;background:linear-gradient(90deg,#eef4fb,#e4eefa);border:1px solid #dbe6f2;overflow:hidden;touch-action:none}',
-    '.bs-slide-slot{position:absolute;top:8px;right:42%;left:auto;width:40px;height:40px;border-radius:10px;border:2px dashed #9db6d4;background:rgba(255,255,255,.55)}',
-    '.bs-slide-handle{position:absolute;top:8px;right:0;left:auto;width:40px;height:40px;border-radius:10px;background:var(--grad-accent);box-shadow:0 6px 14px rgba(3,162,247,.35);display:grid;place-items:center;cursor:grab;touch-action:none}',
-    '.bs-slide-handle svg{width:20px;height:20px;color:#fff}',
-    '.bs-slide-handle.is-drag{cursor:grabbing}',
-    '.bs-slide-track.is-done .bs-slide-handle{background:#1e9e4a;box-shadow:0 6px 14px rgba(30,158,74,.35)}',
-    '.bs-slide-track.is-done .bs-slide-slot{border-style:solid;border-color:#1e9e4a;background:#eaf7ee}',
+    '.bs-math{box-sizing:border-box;width:100%;max-width:100%;align-self:stretch;border:1px solid #dbe6f2;border-radius:14px;background:linear-gradient(180deg,#f7fbff,#eef5fd);padding:12px}',
+    '.bs-math-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}',
+    '.bs-math-label{font-size:12.5px;font-weight:800;color:#222}',
+    '.bs-math-q{font-size:17px;font-weight:800;color:var(--accent);letter-spacing:.4px}',
+    '.bs-math-row{display:flex;gap:8px}',
+    '.bs-math-input{flex:1 1 0%;width:100%;min-width:0;height:44px;border:1px solid #cfdceb;border-radius:11px;background:#fff;font:inherit;font-size:16px;font-weight:700;text-align:center;color:var(--ink);padding:0 10px}',
+    '.bs-math-input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px rgba(3,162,247,.15)}',
+    '.bs-math-go{flex:0 0 auto;height:44px;padding:0 18px;border:0;border-radius:11px;background:var(--grad-accent);color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer}',
+    '.bs-math-msg{min-height:16px;margin-top:8px;font-size:11.5px;font-weight:700;color:#c0392b}',
+    '.bs-math.is-done .bs-math-msg{color:#1e9e4a}',
+    '.bs-math.is-bad .bs-math-input{border-color:#e08080;background:#fff6f6}',
     '.bs-page{display:flex;flex-direction:column;gap:10px}',
     '.bs-page h1{margin:0;font-size:1.4rem;font-weight:800;color:var(--ink)}',
     '.bs-page .bs-sub{margin:0;font-size:12.5px;color:var(--muted)}',
@@ -561,24 +561,21 @@
     var g = document.getElementById('bs-gate');
     if (g) return g;
 
-    /* step 2: slider puzzle (replaces the robot checkbox) */
-    var slideTrack = el('div', { class: 'bs-slide-track', id: 'bs-slide-track' });
-    var slideSlot = el('div', { class: 'bs-slide-slot', id: 'bs-slide-slot' });
-    var slideHandle = el('div', { class: 'bs-slide-handle', id: 'bs-slide-handle', role: 'slider', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0', 'aria-label': 'اسحب القطعة إلى مكانها', tabindex: '0' });
-    slideHandle.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H9"/><path d="m14 7-5 5 5 5"/></svg>';
-    slideTrack.appendChild(slideSlot);
-    slideTrack.appendChild(slideHandle);
-    var slideWrap = el('div', { class: 'bs-slide', id: 'bs-slide' }, [
-      el('div', { class: 'bs-slide-top' }, [
-        el('span', { class: 'bs-slide-label', text: 'تحقق أمني' }),
-        el('span', { class: 'bs-slide-hint', id: 'bs-slide-hint', text: 'اسحب القطعة حتى تكتمل' })
-      ]),
-      slideTrack
-    ]);
+    /* step 2: simple arithmetic check (replaces the robot checkbox) */
     var verify = el('div', { class: 'bs-gate-verify', id: 'bs-gate-verify' }, [
       el('div', { class: 'bs-gate-steps', text: 'الخطوة 2 من 2' }),
-      el('p', { text: 'اسحب القطعة إلى مكانها لإكمال الشكل والدخول إلى الموقع.' }),
-      slideWrap
+      el('p', { text: 'أجب على السؤال البسيط لإكمال التحقق والدخول إلى الموقع.' }),
+      el('div', { class: 'bs-math', id: 'bs-math' }, [
+        el('div', { class: 'bs-math-head' }, [
+          el('span', { class: 'bs-math-label', text: 'تحقق أمني' }),
+          el('b', { class: 'bs-math-q', id: 'bs-math-text', text: '؟' })
+        ]),
+        el('div', { class: 'bs-math-row' }, [
+          el('input', { class: 'bs-math-input', id: 'bs-math-input', type: 'text', inputmode: 'numeric', autocomplete: 'off', 'aria-label': 'الإجابة', placeholder: 'اكتب الناتج' }),
+          el('button', { class: 'bs-math-go', id: 'bs-math-go', type: 'button', text: 'تحقق' })
+        ]),
+        el('div', { class: 'bs-math-msg', id: 'bs-math-msg' })
+      ])
     ]);
 
     /* step 2: terms */
@@ -609,99 +606,70 @@
       g.setAttribute('data-step', 'terms');
       robotOk = true;
     }
-    var slotPos = 0, handlePos = 0, maxPos = 0, dragging = false, startX = 0, startPos = 0, solved = false;
-    function setPos(px) {
-      handlePos = Math.max(0, Math.min(maxPos, px));
-      slideHandle.style.right = handlePos + 'px';
-      slideHandle.style.left = 'auto';
-      slideHandle.setAttribute('aria-valuenow', String(maxPos ? Math.round(handlePos * 100 / maxPos) : 0));
+    var mathA = 0, mathB = 0, mathDone = false;
+    var mathBox = document.getElementById('bs-math');
+    var mathText = document.getElementById('bs-math-text');
+    var mathInput = document.getElementById('bs-math-input');
+    var mathMsg = document.getElementById('bs-math-msg');
+    function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+    function newQuestion() {
+      mathA = 1 + Math.floor(Math.random() * 9);
+      mathB = 1 + Math.floor(Math.random() * 9);
+      mathDone = false;
+      if (mathText) mathText.textContent = arNum(mathA) + ' + ' + arNum(mathB) + ' = ؟';
+      if (mathInput) { mathInput.value = ''; mathInput.disabled = false; }
+      if (mathMsg) mathMsg.textContent = '';
+      if (mathBox) mathBox.classList.remove('is-bad', 'is-done');
     }
-    function measure() {
-      var w = slideTrack.clientWidth || 0;
-      if (!w) return;
-      var hw = slideHandle.offsetWidth || 40;
-      maxPos = Math.max(1, w - hw - 6);
-      if (!slotPos) {
-        var frac = 0.34 + Math.random() * 0.24;
-        slotPos = Math.round(maxPos * frac);
+    function digitsOnly(v) {
+      return String(v || '').replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); })
+        .replace(/[۰-۹]/g, function (d) { return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); })
+        .replace(/[^0-9]/g, '');
+    }
+    function checkMath() {
+      if (mathDone) return;
+      var v = digitsOnly(mathInput ? mathInput.value : '');
+      if (!v) { if (mathMsg) mathMsg.textContent = 'اكتب الإجابة الأول.'; return; }
+      if (+v === mathA + mathB) {
+        mathDone = true;
+        robotOk = true;
+        if (mathBox) mathBox.classList.add('is-done');
+        if (mathMsg) mathMsg.textContent = 'تم التحقق';
+        if (mathInput) mathInput.disabled = true;
+        setTimeout(acceptGate, 600);
+      } else {
+        if (mathBox) { mathBox.classList.remove('is-bad'); void mathBox.offsetWidth; mathBox.classList.add('is-bad'); }
+        if (mathMsg) mathMsg.textContent = 'الإجابة غير صحيحة، جرّب تاني.';
+        if (mathInput) { mathInput.value = ''; try { mathInput.focus(); } catch (e) {} }
       }
-      slotPos = Math.max(30, Math.min(maxPos, slotPos));
-      slideSlot.style.right = slotPos + 'px';
-      slideSlot.style.left = 'auto';
-      setPos(handlePos);
     }
-    function finishSlide() {
-      if (solved) return;
-      solved = true;
-      robotOk = true;
-      setPos(slotPos);
-      slideTrack.classList.add('is-done');
-      slideHandle.innerHTML = tickSvg();
-      var hint = document.getElementById('bs-slide-hint');
-      if (hint) hint.textContent = 'تم التحقق';
-      setTimeout(acceptGate, 650);
+    if (mathInput) {
+      mathInput.addEventListener('input', function () {
+        if (mathMsg && mathBox && !mathBox.classList.contains('is-done')) mathMsg.textContent = '';
+      });
+      mathInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); checkMath(); }
+      });
     }
-    function down(e) {
-      if (solved) return;
-      measure();
-      var tr = slideTrack.getBoundingClientRect();
-      if (tr.width) {
-        maxPos = Math.max(1, Math.round(tr.width) - (slideHandle.offsetWidth || 40) - 6);
-        if (!slotPos) slotPos = Math.round(maxPos * (0.34 + Math.random() * 0.24));
-        slideSlot.style.right = slotPos + 'px';
-        slideSlot.style.left = 'auto';
-      }
-      dragging = true;
-      slideHandle.classList.add('is-drag');
-      var t = e.touches ? e.touches[0] : e;
-      startX = t.clientX;
-      startPos = handlePos;
-      if (e.preventDefault) e.preventDefault();
-    }
-    function move(e) {
-      if (!dragging || solved) return;
-      var t = e.touches ? e.touches[0] : e;
-      setPos(startPos + (startX - t.clientX));
-      if (e.preventDefault) e.preventDefault();
-    }
-    function up() {
-      if (!dragging || solved) return;
-      dragging = false;
-      slideHandle.classList.remove('is-drag');
-      if (Math.abs(handlePos - slotPos) <= 18) finishSlide();
-      else setPos(0);
-    }
-    slideHandle.addEventListener('mousedown', down);
-    document.addEventListener('mousemove', move);
-    document.addEventListener('mouseup', up);
-    slideHandle.addEventListener('touchstart', down, { passive: false });
-    document.addEventListener('touchmove', move, { passive: false });
-    document.addEventListener('touchend', up);
-    slideHandle.addEventListener('keydown', function (e) {
-      if (solved) return;
-      if (!maxPos) measure();
-      if (e.key === 'ArrowLeft' || e.key === 'Left') { setPos(handlePos + 12); e.preventDefault(); }
-      else if (e.key === 'ArrowRight' || e.key === 'Right') { setPos(handlePos - 12); e.preventDefault(); }
-      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); finishSlide(); }
-    });
-    window.addEventListener('resize', function () { if (!solved) measure(); });
-    setTimeout(measure, 150);
+    var mathGo = document.getElementById('bs-math-go');
+    if (mathGo) mathGo.addEventListener('click', checkMath);
+    newQuestion();
     cb.addEventListener('change', function () { agreeOk = !!cb.checked; if (agreeOk) msg.textContent = ''; refresh(); });
     go.addEventListener('click', function () {
       if (!agreeOk) { msg.textContent = 'يجب أن توافق على الشروط والأحكام أولاً.'; return; }
       g.setAttribute('data-step', 'verify');
-      setTimeout(measure, 30);
+      newQuestion();
+      var mi = document.getElementById('bs-math-input');
+      if (mi) setTimeout(function () { try { mi.focus(); } catch (e) {} }, 60);
     });
     cancel.addEventListener('click', leaveSite);
     refresh();
-    g.__measure = measure;
     return g;
   }
   function openGate() {
     var g = gateEl();
     g.classList.add('is-open');
     document.body.classList.add('bs-locked');
-    if (g.__measure) setTimeout(g.__measure, 80);
   }
   function acceptGate() {
     try { localStorage.setItem(TERMS_KEY, '1'); } catch (e) {}
