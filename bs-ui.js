@@ -446,7 +446,7 @@
   function renderAbout(host) {
     host.innerHTML = '';
     var main = el('div', { class: 'bs-about-main' }, [
-      el('h1', { text: 'عن الموقع' })
+      el('h1', {}, [document.createTextNode('BLACK '), el('span', { text: 'SHARK' })])
     ]);
     ABOUT.forEach(function (block) {
       if (block[0] === 'p') main.appendChild(el('p', { text: block[1] }));
@@ -804,7 +804,6 @@
     ]);
     var meta = el('div', { class: 'bm2' });
     if (b.s) meta.appendChild(el('span', { text: b.s }));
-    if (b.d) meta.appendChild(el('span', { text: fmtD(b.d) }));
     a.appendChild(meta);
     return a;
   }
