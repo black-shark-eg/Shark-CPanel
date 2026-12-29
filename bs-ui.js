@@ -325,6 +325,20 @@
     '.bs-cmd .cp.done{background:#0e9f6e;border-color:#0e9f6e;color:#fff}',
     '.bs-tfoot{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}',
     '.bs-tfoot a{font-size:11.5px;font-weight:800;color:var(--accent);border:1px solid #bfe3fd;border-radius:11px;padding:6px 10px;background:#f5fbff;text-decoration:none}',
+    '.bs-tool-row{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 13px;text-decoration:none;color:var(--ink)}',
+    '.bs-tool-row:active{background:#f7fbff}',
+    '.bs-tool-row .tn{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:3px;overflow:hidden;line-height:1.5}',
+    '.bs-tool-row .tn b{font-size:13.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}',
+    '.bs-tool-row .tn i{font-style:normal;font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}',
+    '.bs-tool-row .tdanger{flex:0 0 auto;white-space:nowrap;font-size:10px;font-weight:800;color:#fff;background:#d21f1f;border-radius:8px;padding:2px 7px}',
+    '.bs-tool-row .chev{flex:0 0 auto;color:var(--muted)}',
+    '.bs-back{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-size:12.5px;font-weight:800;color:var(--accent);text-decoration:none;background:#f5fbff;border:1px solid #bfe3fd;border-radius:11px;padding:7px 11px}',
+    '.bs-tp-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}',
+    '.bs-tp-head h1{margin:0;font-size:1.15rem;font-weight:800;color:var(--ink);line-height:1.5;overflow-wrap:anywhere}',
+    '.bs-tp-ar{margin:0;font-size:12.5px;color:var(--muted);font-weight:700}',
+    '.bs-tp-head .tdanger{font-size:10.5px;font-weight:800;color:#fff;background:#d21f1f;border-radius:8px;padding:2px 8px}',
+    '.bs-chips--home{margin:12px 0 0;padding-inline:0;justify-content:flex-start}',
+    '.bs-chips--home .bs-chip{display:inline-flex;align-items:center;text-decoration:none}',
     '.bs-lessons{margin-top:14px}',
     '.bs-lessons summary{cursor:pointer;font-weight:800;font-size:13.5px;color:var(--ink);padding:9px 0}',
     '.bs-lesson{display:flex;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line-2);font-size:12.5px}',
@@ -838,44 +852,71 @@
     n.appendChild(el('span', { text: text }));
     return n;
   }
-  function toolNode(t) {
-    var d = document.createElement('details');
-    d.className = 'bs-tool';
-    var sum = document.createElement('summary');
-    var tn = el('span', { class: 'tn' }, [el('b', { text: t.n || 'أداة' })]);
-    if (t.a) tn.appendChild(el('i', { text: ' — ' + t.a }));
-    sum.appendChild(tn);
+  function toolRow(t, sec, idx) {
     var f = t.f || [];
     var hard = f.some(function (x) { return HARD.indexOf(x) !== -1; });
-    var soft = f.some(function (x) { return SOFT.indexOf(x) !== -1; });
-    if (hard) sum.appendChild(el('span', { class: 'tdanger', text: 'خطر' }));
-    sum.insertAdjacentHTML('beforeend', '<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
-    d.appendChild(sum);
-    var built = null;
-    d.addEventListener('toggle', function () {
-      if (!d.open || built) return;
-      built = el('div', { class: 'tb' });
-      if (hard) built.appendChild(warnNode(WARN_HARD, 'bs-warn-hard'));
-      else if (soft) built.appendChild(warnNode(WARN_SOFT, 'bs-warn-soft'));
-      if (t.d) built.appendChild(el('p', { class: 'bs-tdesc', text: t.d }));
-      if (t.c && t.c.length) {
-        built.appendChild(el('div', { class: 'bs-cmds-head', text: 'الأوامر' }));
-        t.c.forEach(function (cmd) {
-          var row = el('div', { class: 'bs-cmd' });
-          row.appendChild(el('code', { text: cmd }));
-          var btn = el('button', { class: 'cp', type: 'button', text: 'نسخ', 'aria-label': 'نسخ الأمر' });
-          btn.addEventListener('click', function () { copyCmd(cmd, btn); });
-          row.appendChild(btn);
-          built.appendChild(row);
-        });
-      }
-      var foot = el('div', { class: 'bs-tfoot' });
-      if (t.u) foot.appendChild(el('a', { href: t.u, target: '_blank', rel: 'noopener noreferrer', text: 'فتح المنشور على تليجرام' }));
-      if (t.r) foot.appendChild(el('a', { href: 'https://github.com/' + t.r, target: '_blank', rel: 'noopener noreferrer', text: 'المستودع على GitHub' }));
-      built.appendChild(foot);
-      d.appendChild(built);
+    var a = el('a', { class: 'bs-tool-row', href: '#/tool/' + sec + '/' + idx });
+    var tn = el('span', { class: 'tn' }, [el('b', { text: t.n || 'أداة' })]);
+    if (t.a) tn.appendChild(el('i', { text: ' — ' + t.a }));
+    a.appendChild(tn);
+    if (hard) a.appendChild(el('span', { class: 'tdanger', text: 'خطر' }));
+    a.insertAdjacentHTML('beforeend', '<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>');
+    return a;
+  }
+
+  function cmdsBlock(t, into) {
+    if (!t.c || !t.c.length) return;
+    into.appendChild(el('div', { class: 'bs-cmds-head', text: 'الأوامر' }));
+    t.c.forEach(function (cmd) {
+      var row = el('div', { class: 'bs-cmd' });
+      row.appendChild(el('code', { text: cmd }));
+      var btn = el('button', { class: 'cp', type: 'button', text: 'نسخ', 'aria-label': 'نسخ الأمر' });
+      btn.addEventListener('click', function () { copyCmd(cmd, btn); });
+      row.appendChild(btn);
+      into.appendChild(row);
     });
-    return d;
+  }
+
+  function toolLinks(t, into) {
+    var foot = el('div', { class: 'bs-tfoot' });
+    if (t.u) foot.appendChild(el('a', { href: t.u, target: '_blank', rel: 'noopener noreferrer', text: 'فتح المنشور على تليجرام' }));
+    if (t.r) foot.appendChild(el('a', { href: 'https://github.com/' + t.r, target: '_blank', rel: 'noopener noreferrer', text: 'المستودع على GitHub' }));
+    into.appendChild(foot);
+  }
+
+  function renderToolPage(host, sec, idx) {
+    host.innerHTML = '';
+    var page = el('div', { class: 'bs-page', 'data-bs': 'toolpage' });
+    host.appendChild(page);
+    page.appendChild(el('a', { class: 'bs-back', href: '#/tools/' + sec }, [el('span', { text: 'رجوع إلى الأدوات' })]));
+    function draw() {
+      var data = TOOLS[sec];
+      var t = data && (data.tools || [])[idx];
+      if (!t) {
+        page.appendChild(el('div', { class: 'bs-empty', text: 'الأداة مش موجودة.' }));
+        return;
+      }
+      var f = t.f || [];
+      var hard = f.some(function (x) { return HARD.indexOf(x) !== -1; });
+      var soft = f.some(function (x) { return SOFT.indexOf(x) !== -1; });
+      var head = el('div', { class: 'bs-tp-head' }, [el('h1', { text: t.n || 'أداة' })]);
+      if (hard) head.appendChild(el('span', { class: 'tdanger', text: 'خطر' }));
+      page.appendChild(head);
+      if (t.a) page.appendChild(el('p', { class: 'bs-tp-ar', text: t.a }));
+      if (hard) page.appendChild(warnNode(WARN_HARD, 'bs-warn-hard'));
+      else if (soft) page.appendChild(warnNode(WARN_SOFT, 'bs-warn-soft'));
+      if (t.d) page.appendChild(el('p', { class: 'bs-tdesc', text: t.d }));
+      cmdsBlock(t, page);
+      toolLinks(t, page);
+    }
+    if (TOOLS[sec]) { draw(); return; }
+    page.appendChild(el('div', { class: 'bs-empty', text: 'بيتم تحميل الأداة…' }));
+    getJson(TOOLS_URLS[sec], function (d) {
+      TOOLS[sec] = d || { tools: [], lessons: [] };
+      var msg = page.querySelector('.bs-empty');
+      if (msg) msg.remove();
+      draw();
+    });
   }
 
   function renderTools(host, sec) {
@@ -895,12 +936,11 @@
       });
       seg.appendChild(b);
     });
-    page.appendChild(seg);
-
     var note = el('div', { class: 'bs-note', role: 'note' });
     note.innerHTML = WARN_ICO;
     note.appendChild(el('span', { text: 'هذه الأدوات للاستخدام التعليمي واختبار أنظمتك أو أنظمة مسموح لك باختبارها فقط. الاستخدام في غير ذلك مسؤوليتك وحدك.' }));
     page.appendChild(note);
+    page.appendChild(seg);
 
     var input = el('input', { id: 'bs-tool-q', type: 'search', placeholder: 'ابحث باسم الأداة أو الأمر…', 'aria-label': 'ابحث في الأدوات', autocomplete: 'off' });
     var form = el('form', { class: 'bs-searchbar', role: 'search' }, [input, el('button', { type: 'submit', 'aria-label': 'بحث' }, [lineIcon('search', 18)])]);
@@ -916,7 +956,7 @@
       if (!data) return;
       var items = (data.tools || []).filter(function (t) { return hit([t.n, t.a, t.d, (t.c || []).join(' '), t.r].join(' '), q); });
       list.innerHTML = '';
-      items.forEach(function (t) { list.appendChild(toolNode(t)); });
+      items.forEach(function (t) { list.appendChild(toolRow(t, sec, (data.tools || []).indexOf(t))); });
       empty.classList.toggle('hidden', items.length > 0);
       lessons.innerHTML = '';
       var L = data.lessons || [];
@@ -956,7 +996,7 @@
   }
   function paintTabs(seg) {
     var bar = tabbar();
-    var key = seg[0] === 'books' ? 'books' : (seg[0] === 'tools' ? 'tools' : (seg[0] === 'about' ? 'about' : 'apps'));
+    var key = seg[0] === 'books' ? 'books' : ((seg[0] === 'tools' || seg[0] === 'tool') ? 'tools' : (seg[0] === 'about' ? 'about' : 'apps'));
     Array.prototype.forEach.call(bar.querySelectorAll('a'), function (a) {
       a.classList.toggle('is-active', a.getAttribute('data-tab') === key);
     });
@@ -967,7 +1007,25 @@
     var h = String(location.hash || '').replace(/^#!?\/?/, '');
     try { return h.split('/').filter(Boolean).map(decodeURIComponent); } catch (e) { return []; }
   }
+  function appCats() {
+    var view = document.getElementById('view');
+    if (!view) return;
+    var seg = segs();
+    var old = document.getElementById('bs-appcats');
+    if (seg.length) { if (old) old.remove(); return; }
+    if (old) return;
+    var hero = view.querySelector('.home-hero');
+    var cats = (DATA && DATA.categories) || [];
+    if (!hero || !cats.length) return;
+    var wrap = el('div', { class: 'bs-chips bs-chips--home', id: 'bs-appcats' });
+    wrap.appendChild(el('a', { class: 'bs-chip is-active', href: '#/', text: 'الكل' }));
+    cats.forEach(function (c) {
+      wrap.appendChild(el('a', { class: 'bs-chip', href: '#/c/' + encodeURIComponent(c.id) }, [el('span', { text: c.name })]));
+    });
+    hero.parentNode.insertBefore(wrap, hero.nextSibling);
+  }
   function tidy() {
+    appCats();
     Array.prototype.forEach.call(document.querySelectorAll('.cat-stats span'), function (s) {
       if (s.textContent && s.textContent.indexOf('تصنيف') !== -1) s.remove();
     });
@@ -987,6 +1045,7 @@
   }
   function paint() {
     var seg = segs();
+    if (document.title && document.title.indexOf('تطبيقات وأدوات تقنية') !== -1) document.title = 'BLACK SHARK';
     paintTabs(seg);
     var view = document.getElementById('view');
     if (!view) return;
@@ -994,6 +1053,10 @@
       if (!view.querySelector('[data-bs="books"]')) renderBooks(view);
     } else if (seg[0] === 'tools') {
       if (!view.querySelector('[data-bs="tools"]')) renderTools(view, seg[1] === 'kali' ? 'kali' : 'termux');
+    } else if (seg[0] === 'tool' && seg[1]) {
+      var tkey = seg[1] === 'kali' ? 'kali' : 'termux';
+      var tidx = parseInt(seg[2], 10);
+      if (!view.querySelector('[data-bs="toolpage"]')) renderToolPage(view, tkey, isNaN(tidx) ? 0 : tidx);
     } else if (seg[0] === 'about') {
       if (!view.querySelector('[data-bs="about"]')) renderAbout(view);
     } else if (seg[0] === 'search') {
