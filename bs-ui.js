@@ -256,6 +256,11 @@
     '.bs-gate-go{background:var(--grad-accent);color:#fff;box-shadow:0 8px 20px rgba(3,162,247,.3)}',
     '.bs-gate-go[aria-disabled="true"]{opacity:.55;box-shadow:none;cursor:not-allowed}',
     '.bs-gate-cancel{background:#E5484D;color:#fff;box-shadow:0 8px 20px rgba(229,72,77,.28)}',
+    '.bs-gate[data-step="verify"] .bs-gate-terms{display:none}',
+    '.bs-gate[data-step="terms"] .bs-gate-verify{display:none}',
+    '.bs-gate-verify{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px 18px}',
+    '.bs-gate-verify p{margin:0;font-size:13px;line-height:1.9;color:var(--body);text-align:center;max-width:320px}',
+    '.bs-gate-steps{font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.2px}',
     'html,body{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;-webkit-touch-callout:none}',
     'input,textarea,select,option,[contenteditable="true"]{-webkit-user-select:text;-moz-user-select:text;-ms-user-select:text;user-select:text}',
     'img{-webkit-user-drag:none;user-drag:none}',
@@ -490,6 +495,25 @@
   function gateEl() {
     var g = document.getElementById('bs-gate');
     if (g) return g;
+
+    /* step 1: robot check */
+    var box = el('div', { class: 'bs-robot-box', id: 'bs-robot-box', role: 'checkbox', 'aria-checked': 'false', tabindex: '0' });
+    var robot = el('div', { class: 'bs-robot' }, [
+      box,
+      el('span', { class: 'bs-robot-label', text: 'أنا لست روبوت' }),
+      el('span', { class: 'bs-robot-brand' }, [
+        el('span', { text: 'reCAPTCHA' }),
+        el('br'),
+        el('span', { text: 'الخصوصية - الشروط' })
+      ])
+    ]);
+    var verify = el('div', { class: 'bs-gate-verify', id: 'bs-gate-verify' }, [
+      el('div', { class: 'bs-gate-steps', text: 'الخطوة 1 من 2' }),
+      el('p', { text: 'أكد أنك لست روبوتاً للمتابعة إلى الشروط والأحكام.' }),
+      robot
+    ]);
+
+    /* step 2: terms */
     var head = el('div', { class: 'bs-gate-head' }, [
       el('h3', { id: 'bs-gate-title', text: 'الشروط والأحكام' }),
       el('p', { class: 'bs-gate-intro', text: TERMS_INTRO })
@@ -501,29 +525,21 @@
     body.appendChild(el('h4', { text: 'الإقرار والموافقة', style: 'margin-top:14px' }));
     body.appendChild(el('p', { text: TERMS_ACK }));
 
-    var box = el('div', { class: 'bs-robot-box', id: 'bs-robot-box', role: 'checkbox', 'aria-checked': 'false', tabindex: '0' });
-    var robot = el('div', { class: 'bs-robot' }, [
-      box,
-      el('span', { class: 'bs-robot-label', text: 'أنا لست روبوت' }),
-      el('span', { class: 'bs-robot-brand' }, [
-        el('span', { text: 'reCAPTCHA' }),
-        el('br'),
-        el('span', { text: 'الخصوصية - الشروط' })
-      ])
-    ]);
-
     var cb = el('input', { type: 'checkbox', id: 'bs-agree-box' });
     var agree = el('label', { class: 'bs-agree', for: 'bs-agree-box' }, [cb, el('span', { text: 'أوافق على الشروط والأحكام' })]);
     var msg = el('div', { class: 'bs-gate-msg', id: 'bs-gate-msg' });
-    var go = el('button', { class: 'bs-gate-go', type: 'button', id: 'bs-gate-go', 'aria-disabled': 'true', text: 'أوافق وأتابع' });
+    var go = el('button', { class: 'bs-gate-go', type: 'button', id: 'bs-gate-go', 'aria-disabled': 'true', text: 'أتابع' });
     var cancel = el('button', { class: 'bs-gate-cancel', type: 'button', id: 'bs-gate-cancel', text: 'إلغاء' });
-    var foot = el('div', { class: 'bs-gate-foot' }, [robot, agree, msg, el('div', { class: 'bs-gate-actions' }, [go, cancel])]);
+    var foot = el('div', { class: 'bs-gate-foot' }, [agree, msg, el('div', { class: 'bs-gate-actions' }, [go, cancel])]);
+    var terms = el('div', { class: 'bs-gate-terms', id: 'bs-gate-terms' }, [head, body, foot]);
 
-    g = el('div', { class: 'bs-gate', id: 'bs-gate', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'bs-gate-title' }, [head, body, foot]);
+    g = el('div', { class: 'bs-gate', id: 'bs-gate', 'data-step': 'verify', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'bs-gate-title' }, [verify, terms]);
     document.body.appendChild(g);
 
-    function refresh() {
-      go.setAttribute('aria-disabled', (robotOk && agreeOk) ? 'false' : 'true');
+    function refresh() { go.setAttribute('aria-disabled', agreeOk ? 'false' : 'true'); }
+    function toTerms() {
+      g.setAttribute('data-step', 'terms');
+      robotOk = true;
     }
     box.addEventListener('click', function () {
       if (robotOk || box.classList.contains('is-busy')) return;
@@ -534,9 +550,7 @@
         box.classList.add('is-done');
         box.innerHTML = tickSvg();
         box.setAttribute('aria-checked', 'true');
-        robotOk = true;
-        refresh();
-        if (!agreeOk) msg.textContent = '';
+        setTimeout(toTerms, 550);
       }, 750);
     });
     box.addEventListener('keydown', function (e) {
@@ -544,7 +558,7 @@
     });
     cb.addEventListener('change', function () { agreeOk = !!cb.checked; if (agreeOk) msg.textContent = ''; refresh(); });
     go.addEventListener('click', function () {
-      if (!robotOk) { msg.textContent = 'أكمل التحقق «أنا لست روبوت» أولاً.'; return; }
+      if (!robotOk) { g.setAttribute('data-step', 'verify'); return; }
       if (!agreeOk) { msg.textContent = 'يجب أن توافق على الشروط والأحكام أولاً.'; return; }
       acceptGate();
     });
