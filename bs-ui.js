@@ -852,12 +852,35 @@
     n.appendChild(el('span', { text: text }));
     return n;
   }
+  function cleanText(t) {
+    if (!t) return '';
+    var s = String(t);
+    s = s.replace(/الأوامر\s*المستخدمة\s*في\s*الشرح\s*[:：]?\s*(?:المطور)?\s*\S*/g, ' ');
+    s = s.replace(/حقوق\s*[^\n]*/g, ' ');
+    s = s.replace(/الشرح\s*مقدم[هة]?\s*من\s*\S+/g, ' ');
+    s = s.replace(/مقدم[هة]?\s*من\s*ال\S+/g, ' ');
+    s = s.replace(/المطور\s*[:：]?\s*\S*/g, ' ');
+    s = s.replace(/المؤلف\s*[:：]?\s*\S*/g, ' ');
+    s = s.replace(/المصدر\s*[:：]\s*\S*/g, ' ');
+    s = s.replace(/[#@][A-Za-z0-9_]+/g, ' ');
+    try {
+      s = s.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\u{2190}-\u{21FF}\u{2300}-\u{23FF}\u{2500}-\u{27BF}\u{2900}-\u{297F}\u{2B00}-\u{2BFF}\u{FFFD}\u{25A0}-\u{25FF}]/gu, ' ');
+    } catch (e) {
+      s = s.replace(/[\u2190-\u21FF\u2300-\u23FF\u25A0-\u25FF\uFFFD]/g, ' ');
+    }
+    s = s.replace(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g, '');
+    s = s.replace(/\s*[:：]\s*(?=$)/g, '');
+    s = s.replace(/^[\s:：\-–—•·]+/, '');
+    s = s.replace(/[\s:：\-–—•·]+$/, '');
+    s = s.replace(/\s{2,}/g, ' ');
+    return s.trim();
+  }
+
   function toolRow(t, sec, idx) {
     var f = t.f || [];
     var hard = f.some(function (x) { return HARD.indexOf(x) !== -1; });
     var a = el('a', { class: 'bs-tool-row', href: '#/tool/' + sec + '/' + idx });
     var tn = el('span', { class: 'tn' }, [el('b', { text: t.n || 'أداة' })]);
-    if (t.a) tn.appendChild(el('i', { text: ' — ' + t.a }));
     a.appendChild(tn);
     if (hard) a.appendChild(el('span', { class: 'tdanger', text: 'خطر' }));
     a.insertAdjacentHTML('beforeend', '<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>');
@@ -902,12 +925,13 @@
       var head = el('div', { class: 'bs-tp-head' }, [el('h1', { text: t.n || 'أداة' })]);
       if (hard) head.appendChild(el('span', { class: 'tdanger', text: 'خطر' }));
       page.appendChild(head);
-      if (t.a) page.appendChild(el('p', { class: 'bs-tp-ar', text: t.a }));
+      var ar = cleanText(t.a);
+      if (ar) page.appendChild(el('p', { class: 'bs-tp-ar', text: ar }));
       if (hard) page.appendChild(warnNode(WARN_HARD, 'bs-warn-hard'));
       else if (soft) page.appendChild(warnNode(WARN_SOFT, 'bs-warn-soft'));
-      if (t.d) page.appendChild(el('p', { class: 'bs-tdesc', text: t.d }));
+      var desc = cleanText(t.d);
+      if (desc) page.appendChild(el('p', { class: 'bs-tdesc', text: desc }));
       cmdsBlock(t, page);
-      toolLinks(t, page);
     }
     if (TOOLS[sec]) { draw(); return; }
     page.appendChild(el('div', { class: 'bs-empty', text: 'بيتم تحميل الأداة…' }));
