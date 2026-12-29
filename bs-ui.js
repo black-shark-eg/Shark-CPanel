@@ -508,8 +508,8 @@
       ])
     ]);
     var verify = el('div', { class: 'bs-gate-verify', id: 'bs-gate-verify' }, [
-      el('div', { class: 'bs-gate-steps', text: 'الخطوة 1 من 2' }),
-      el('p', { text: 'أكد أنك لست روبوتاً للمتابعة إلى الشروط والأحكام.' }),
+      el('div', { class: 'bs-gate-steps', text: 'الخطوة 2 من 2' }),
+      el('p', { text: 'أكد أنك لست روبوتاً للدخول إلى الموقع.' }),
       robot
     ]);
 
@@ -533,7 +533,7 @@
     var foot = el('div', { class: 'bs-gate-foot' }, [agree, msg, el('div', { class: 'bs-gate-actions' }, [go, cancel])]);
     var terms = el('div', { class: 'bs-gate-terms', id: 'bs-gate-terms' }, [head, body, foot]);
 
-    g = el('div', { class: 'bs-gate', id: 'bs-gate', 'data-step': 'verify', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'bs-gate-title' }, [verify, terms]);
+    g = el('div', { class: 'bs-gate', id: 'bs-gate', 'data-step': 'terms', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'bs-gate-title' }, [verify, terms]);
     document.body.appendChild(g);
 
     function refresh() { go.setAttribute('aria-disabled', agreeOk ? 'false' : 'true'); }
@@ -550,7 +550,8 @@
         box.classList.add('is-done');
         box.innerHTML = tickSvg();
         box.setAttribute('aria-checked', 'true');
-        setTimeout(toTerms, 550);
+        robotOk = true;
+        setTimeout(acceptGate, 700);
       }, 750);
     });
     box.addEventListener('keydown', function (e) {
@@ -558,9 +559,8 @@
     });
     cb.addEventListener('change', function () { agreeOk = !!cb.checked; if (agreeOk) msg.textContent = ''; refresh(); });
     go.addEventListener('click', function () {
-      if (!robotOk) { g.setAttribute('data-step', 'verify'); return; }
       if (!agreeOk) { msg.textContent = 'يجب أن توافق على الشروط والأحكام أولاً.'; return; }
-      acceptGate();
+      g.setAttribute('data-step', 'verify');
     });
     cancel.addEventListener('click', leaveSite);
     refresh();
