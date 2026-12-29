@@ -472,13 +472,7 @@
       social
     ]);
 
-    var cta = el('div', { class: 'bs-cta-wrap' }, [
-      el('a', { class: 'bs-cta', href: 'https://t.me/BlackSharkWeb', target: '_blank', rel: 'noopener noreferrer' }, [
-        svgPath(BRAND.telegram, 19),
-        el('span', { text: 'قناتنا الرسمية على تليجرام' })
-      ])
-    ]);
-    host.appendChild(el('section', { class: 'bs-about', 'data-bs': 'about' }, [main, cta, side]));
+    host.appendChild(el('section', { class: 'bs-about', 'data-bs': 'about' }, [main, side]));
     host.appendChild(el('div', { class: 'bs-support' }, [
       el('div', { class: 'bs-divider' }),
       el('button', { class: 'bs-support-btn', type: 'button', id: 'bs-support-open' }, [
@@ -799,9 +793,7 @@
       all.addEventListener('click', function () { cat = 'all'; paintChips(); paint(); });
       chips.appendChild(all);
       (BOOKS.categories || []).forEach(function (c) {
-        var b = el('button', { class: 'bs-chip' + (cat === c.id ? ' is-active' : ''), type: 'button' }, [
-          el('span', { text: c.name }), el('b', { text: String(c.n) })
-        ]);
+        var b = el('button', { class: 'bs-chip' + (cat === c.id ? ' is-active' : ''), type: 'button', text: c.name });
         b.addEventListener('click', function () { cat = c.id; paintChips(); paint(); });
         chips.appendChild(b);
       });
@@ -814,10 +806,10 @@
       grid.innerHTML = '';
       list.forEach(function (b) { grid.appendChild(bookCard(b)); });
       empty.classList.toggle('hidden', list.length > 0);
-      sub.textContent = list.length + ' من ' + (BOOKS.books || []).length + ' كتابًا · كل كتاب برابط مباشر على تليجرام.';
+      sub.textContent = 'كل كتاب برابط مباشر على تليجرام.';
       more.innerHTML = '';
       if (BOOKS.support && BOOKS.support.length) {
-        more.appendChild(el('summary', { text: 'ملفات مساندة (' + BOOKS.support.length + ') — قوائم كلمات وأدوات، ليست كتبًا' }));
+        more.appendChild(el('summary', { text: 'ملفات مساندة — قوائم كلمات وأدوات، ليست كتبًا' }));
         var g2 = el('div', { class: 'bs-books' });
         BOOKS.support.forEach(function (b) { g2.appendChild(bookCard(b)); });
         more.appendChild(g2);
@@ -930,7 +922,7 @@
       var L = data.lessons || [];
       if (L.length) {
         lessons.classList.remove('hidden');
-        lessons.appendChild(el('summary', { text: 'دروس وشروحات كالي (' + L.length + ')' }));
+        lessons.appendChild(el('summary', { text: 'دروس وشروحات كالي' }));
         L.forEach(function (l) {
           var row = el('div', { class: 'bs-lesson' }, [el('span', { class: 'k', text: l.k || 'درس' })]);
           row.appendChild(el('a', { href: l.u, target: '_blank', rel: 'noopener noreferrer', text: l.t || 'بدون عنوان' }));
