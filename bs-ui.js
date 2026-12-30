@@ -319,6 +319,9 @@
     '.bs-warn-soft svg{stroke:#c98a00}',
     '.bs-tdesc{margin:0 0 9px;font-size:12.5px;line-height:1.75;color:var(--body)}',
     '.bs-cmds-head{font-size:12px;font-weight:800;color:var(--ink);margin-bottom:6px}',
+    '.bs-cmds-note{background:#f2f8ff;border:1px solid #d6e9ff;border-radius:12px;padding:9px 11px;margin:0 0 10px;display:grid;gap:3px;font-size:12.5px;line-height:1.55}',
+    '.bs-cmds-note b{color:var(--accent);font-weight:800}',
+    '.bs-cmds-note span{color:var(--body)}',
     '.bs-cmd{display:flex;align-items:flex-start;gap:8px;background:#0A1220;border-radius:12px;padding:8px 9px;margin-bottom:6px}',
     '.bs-cmd code{flex:1 1 auto;direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.6;color:#d7e9ff;overflow-wrap:anywhere;white-space:pre-wrap}',
     '.bs-cmd .cp{flex:0 0 auto;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#cfe6ff;border-radius:9px;padding:5px 7px;font:inherit;font-size:10.5px;font-weight:800;cursor:pointer}',
@@ -890,6 +893,10 @@
   function cmdsBlock(t, into) {
     if (!t.c || !t.c.length) return;
     into.appendChild(el('div', { class: 'bs-cmds-head', text: 'الأوامر' }));
+    into.appendChild(el('div', { class: 'bs-cmds-note' }, [
+      el('b', { text: '#اليك_الاوامر_باالترتيب' }),
+      el('span', { text: 'انسخ الاوامر امر تلو الاخر ولصقه في تطبيق تريمكس يحسن استخدام الاداه لكي تعمل معك' })
+    ]));
     t.c.forEach(function (cmd) {
       var row = el('div', { class: 'bs-cmd' });
       row.appendChild(el('code', { text: cmd }));
